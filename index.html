@@ -176,7 +176,7 @@ function tick(){
   document.querySelectorAll('.hh').forEach(e=>e.style.transform=`rotate(${(d.getHours()%12)*30+d.getMinutes()/2}deg)`);
   document.querySelectorAll('.mh').forEach(e=>e.style.transform=`rotate(${d.getMinutes()*6+sec/10}deg)`);
   document.querySelectorAll('.sh').forEach(e=>e.style.transform=`rotate(${sec*6}deg)`);
-  checkAlarms(d);
+  checkAlarms(d);tmGlobal();
 }
 setInterval(tick,1000);
 
@@ -227,6 +227,7 @@ function unlock(then){
   if(then)setTimeout(then,150);
 }
 function doLock(){
+  if(SWO)closeSwitcher();
   if(window.ncOpen)closeNC(true);
   if(current)closeApp(true);
   setTimeout(()=>window.renderNotifs&&renderNotifs(),0);
@@ -241,20 +242,40 @@ lock.addEventListener('wheel',e=>{if(e.deltaY>20)unlock()});
 addEventListener('keydown',e=>{if(e.key==='ArrowUp'||e.key==='Enter'){if(locked)unlock();} if(e.key==='Escape'&&!locked&&!window.ncOpen&&!(window.qp&&qp.classList.contains('show'))){current?goHome():doLock()}});
 $('#flash').onclick=e=>{e.stopPropagation();const f=$('#flash');f.classList.toggle('on');$('#wall').style.filter=f.classList.contains('on')?'brightness(1.8) saturate(.5)':''};
 $('#lcam').onclick=e=>{e.stopPropagation();unlock(()=>openApp('camera'))};
-$('#homebar').addEventListener('click',()=>{if(window.ncOpen)closeNC();else if(locked)unlock();else if(current)goHome()});
-let hbY=null;$('#homebar').addEventListener('pointerdown',e=>hbY=e.clientY);
-addEventListener('pointerup',e=>{if(hbY!==null&&hbY-e.clientY>40){if(window.ncOpen)closeNC();else if(locked)unlock();else if(current)goHome()}hbY=null});
+let hbG=null,hbSkip=false;
+const hbAct=()=>{if(window.ncOpen)closeNC();else if(locked)unlock();else if(SWO)closeSwitcher();else if(current)goHome()};
+const hbEnd=()=>{win.style.transition='';win.style.transform=''};
+const hbHold=()=>{const g=hbG;if(!g||g.fired||locked||SWO||CALL||window.ncOpen)return;if(!current&&!RECENT.length)return;g.fired=true;hbSkip=true;openSwitcher()};
+$('#homebar').addEventListener('click',()=>{if(hbSkip){hbSkip=false;return}hbAct()});
+$('#homebar').addEventListener('pointerdown',e=>{hbSkip=false;hbG={y:e.clientY,ay:e.clientY,ax:e.clientX,lm:Date.now(),dy:0}});
+addEventListener('pointermove',e=>{
+  if(!hbG)return;const dy=(hbG.y-e.clientY)/SC();hbG.dy=dy;
+  if(Math.abs(e.clientY-hbG.ay)>6||Math.abs(e.clientX-hbG.ax)>6){hbG.ay=e.clientY;hbG.ax=e.clientX;hbG.lm=Date.now();clearTimeout(hbG.tm);if(dy>60&&!hbG.fired)hbG.tm=setTimeout(hbHold,320)}
+  if(current&&!SWO&&!locked&&dy>8&&!hbG.fired){const p=Math.min(1,dy/300);if(!hbG.anim){hbG.anim=1;win.style.transformOrigin='50% 100%'}win.style.transition='none';win.style.transform=`scale(${1-.4*p})`}
+});
+addEventListener('pointerup',e=>{
+  if(!hbG)return;const g=hbG;hbG=null;clearTimeout(g.tm);
+  if(g.fired)return;
+  const dy=(g.y-e.clientY)/SC();
+  if(dy>40){hbSkip=true;const pause=Date.now()-g.lm>180&&dy>60&&!SWO&&!locked&&!CALL&&!window.ncOpen&&(current||RECENT.length);if(g.anim)hbEnd();if(pause)openSwitcher();else hbAct()}
+  else if(g.anim)hbEnd();
+});
+addEventListener('pointercancel',()=>{if(hbG){clearTimeout(hbG.tm);if(hbG.anim&&!hbG.fired)hbEnd();hbG=null}});
 $('#stime').addEventListener('dblclick',doLock);
 
 /* ---------- app window ---------- */
 const win=$('#appwin'),body=$('#appbody');
 let cleanup=null;
+const SNAP={},RECENT=[],KILL={};let SWO=false;   // app switcher state: card snapshots, most-recent-first list, per-app "reset" hooks
 function openApp(id,fromRect){
   if(current)return;
+  if(SWO)closeSwitcher();
   current=id;ntOpened(id);
+  {const i=RECENT.indexOf(id);if(i>=0)RECENT.splice(i,1);RECENT.unshift(id)}
   const el=document.querySelector(`[data-app=${id}] .ic`);
-  if(el){const r=el.getBoundingClientRect(),s=$('#screen').getBoundingClientRect();win.style.transformOrigin=`${r.left-s.left+r.width/2}px ${r.top-s.top+r.height/2}px`}
-  body.innerHTML='';
+  if(fromRect){const s=$('#screen').getBoundingClientRect(),k=SC();win.style.transformOrigin=`${(fromRect.left-s.left+fromRect.width/2)/k}px ${(fromRect.top-s.top+fromRect.height/2)/k}px`}
+  else if(el){const r=el.getBoundingClientRect(),s=$('#screen').getBoundingClientRect();win.style.transformOrigin=`${r.left-s.left+r.width/2}px ${r.top-s.top+r.height/2}px`}
+  body.innerHTML='';body.removeAttribute('style');
   (APPS[id]||APPS.generic)(body,id);
   win.classList.add('open');
   const dark=['camera','clock','maps_x'].includes(id);
@@ -264,6 +285,7 @@ function openApp(id,fromRect){
 }
 function goHome(){closeApp()}
 function closeApp(instant){
+  if(current)snapApp(current);
   if(current==='messages')setTimeout(syncSms,0);
   if(cleanup){cleanup();cleanup=null}
   win.classList.remove('open');$('#sbfade').style.opacity=0;current=null;setStatusDark(false);
@@ -333,10 +355,11 @@ function checkAlarms(d){
   if(d.getSeconds()===0)alarms.forEach(a=>{if(a.on&&a.t===k){ringing=true;beep(6);toast(`<div style="font-size:30px">⏰</div><div><b>Alarm</b><br>${a.t} · ${a.l}</div>`,8000);if(!a.rep)a.on=false;store.set('alarms',alarms);setTimeout(()=>ringing=false,61000)}})
 }
 let sw={run:false,start:0,el:0,laps:[]},tm={run:false,end:0,left:0,total:0};
+function tmGlobal(){if(tm.run&&current!=='clock'&&tm.end-Date.now()<=0){tm.run=false;tm.left=0;tm.total=0;beep(6);toast('<div style="font-size:30px">⏲️</div><div><b>Timer</b><br>Time is up</div>',6000)}}
 const zones=[['Cupertino','America/Los_Angeles'],['New York','America/New_York'],['Madrid','Europe/Madrid'],['London','Europe/London'],['Mexico City','America/Mexico_City'],['Tokyo','Asia/Tokyo']];
 APPS.clock=(b)=>{
   b.style.background='#000';b.style.color='#fff';
-  let tab='world',int;
+  let tab=window.CLTAB||'world',int;
   const fmt=ms=>{const c=Math.floor(ms/10)%100,s=Math.floor(ms/1000)%60,m=Math.floor(ms/60000);return `${pad(m)}:${pad(s)}.${pad(c)}`};
   function render(){
     let h='';
@@ -370,7 +393,7 @@ APPS.clock=(b)=>{
     if(tm.run){tm.left=tm.end-Date.now();if(tm.left<=0){tm.run=false;tm.left=0;tm.total=0;beep(6);toast('<div style="font-size:30px">⏲️</div><div><b>Timer</b><br>Time is up</div>',6000);if(tab==='timer')render()}else if(tab==='timer'){const e=$('#tmd');if(e)e.textContent=tfmt(tm.left)}}
   },50);
   const wi=setInterval(()=>{if(tab==='world')render()},15000);
-  cleanup=()=>{clearInterval(int);clearInterval(wi)};
+  cleanup=()=>{clearInterval(int);clearInterval(wi);window.CLTAB=tab};
 };
 
 /* ---- Phone ---- */
@@ -417,20 +440,20 @@ APPS.safari=(b)=>{
 APPS.notes=(b)=>{
   let notes=store.get('notes',[{id:1,t:'Welcome to Notes\nThis is a working note. Tap to edit.',d:Date.now()},{id:2,t:'Shopping list\nMilk, eggs, bread',d:Date.now()-86400000}]);
   const save=()=>store.set('notes',notes);
-  function list(){
+  function list(){window.NTE=null;
     b.style.background='#f2f2f7';
     b.innerHTML=`<div class="navbar"><span class="blue" style="display:flex;gap:6px;align-items:center">${svgI.back} Folders</span><span class="blue">Edit</span></div><div class="big">Notes</div><div style="flex:1;overflow:auto;padding:0 16px"><div style="background:#fff;border-radius:12px;overflow:hidden">${notes.map(n=>{const [t,...r]=n.t.split('\n');return `<div class="row" data-id="${n.id}" style="display:block;padding:10px 16px"><div style="font-weight:600;font-size:16px">${esc(t)||'New Note'}</div><div class="grey" style="font-size:14px">${new Date(n.d).toLocaleDateString('en-US',{month:'short',day:'numeric'})} ${esc(r.join(' ')).slice(0,40)}</div></div>`}).join('')}</div><div class="grey" style="text-align:center;margin:14px;font-size:13px">${notes.length} Notes</div></div>
     <div style="height:70px;display:flex;justify-content:flex-end;padding:8px 22px;border-top:.5px solid #ccc;background:#f2f2f7;flex:none"><span id="nn" style="color:#c49b00;font-size:28px;cursor:pointer">✎</span></div>`;
     b.querySelectorAll('[data-id]').forEach(e=>e.onclick=()=>edit(+e.dataset.id));
     $('#nn').onclick=()=>{const n={id:Date.now(),t:'',d:Date.now()};notes.unshift(n);save();edit(n.id)};
   }
-  function edit(id){
+  function edit(id){window.NTE=id;
     const n=notes.find(x=>x.id===id);b.style.background='#fff';
     b.innerHTML=`<div class="navbar"><span id="nbk" class="blue" style="display:flex;gap:6px;align-items:center;cursor:pointer">${svgI.back} Notes</span><span class="blue" style="color:#c49b00">Done</span></div><textarea id="ta" placeholder="Start typing…" style="flex:1;padding:6px 18px;font-size:17px;line-height:1.4;resize:none;background:transparent">${esc(n.t)}</textarea>`;
     const ta=$('#ta');ta.oninput=()=>{n.t=ta.value;n.d=Date.now();save()};ta.focus();
     $('#nbk').onclick=()=>{if(!n.t.trim())notes=notes.filter(x=>x!==n);save();list()};
   }
-  list();
+  {const k=window.NTE&&notes.find(x=>x.id===window.NTE);k?edit(k.id):list()}
 };
 const esc=s=>(s||'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
 
@@ -471,12 +494,12 @@ APPS.settings=(b)=>{
 APPS.messages=(b)=>{
   const convs=store.get('sms',SMS0());
   const colors=['#ff9500','#5856d6','#34c759','#ff2d55','#00c7be'];
-  function list(){
+  function list(){window.MSN=null;
     b.style.background='#fff';
     b.innerHTML=`<div class="navbar"><span class="blue">Edit</span><span class="blue" style="font-size:24px">✎</span></div><div class="big">Messages</div><div style="flex:1;overflow:auto">${convs.map((c,i)=>`<div class="row" data-i="${i}" style="padding:10px 14px">${c.u?'<i style="width:10px;height:10px;border-radius:50%;background:#007aff;flex:none"></i>':'<i style="width:10px;flex:none"></i>'}<div style="width:48px;height:48px;border-radius:50%;background:${colors[i%5]};color:#fff;display:flex;align-items:center;justify-content:center;font-size:20px;flex:none">${c.n[0]}</div><div style="flex:1;min-width:0"><div style="display:flex;justify-content:space-between"><b style="font-size:16px">${c.n}</b><span class="grey" style="font-size:14px">${['9:12','8:40','Yesterday','Sunday','Dec 14'][i%5]}</span></div><div class="grey" style="font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(c.m[c.m.length-1][1])}</div></div></div>`).join('')}</div>`;
     b.querySelectorAll('[data-i]').forEach(e=>e.onclick=()=>thread(+e.dataset.i));
   }
-  function thread(i){
+  function thread(i){window.MSN=convs[i].n;
     const c=convs[i];c.u=0;
     b.innerHTML=`<div style="padding:54px 16px 8px;border-bottom:.5px solid #ddd;display:flex;align-items:center;background:#f8f8fa;flex:none"><span id="bk" class="blue" style="cursor:pointer;flex:1;display:flex">${svgI.back}</span><div style="text-align:center;flex:2"><div style="width:40px;height:40px;border-radius:50%;background:${colors[i%5]};color:#fff;margin:auto;display:flex;align-items:center;justify-content:center">${c.n[0]}</div><div style="font-size:11px;margin-top:2px">${c.n}</div></div><span style="flex:1"></span></div>
     <div id="msgs" style="flex:1;overflow:auto;display:flex;flex-direction:column;padding:10px 0;gap:2px">${c.m.map(m=>`<div class="bubble ${m[0]}">${esc(m[1])}</div>`).join('')}</div>
@@ -485,7 +508,7 @@ APPS.messages=(b)=>{
     $('#bk').onclick=()=>{store.set('sms',convs);list()};
     $('#mf').onsubmit=e=>{e.preventDefault();const v=$('#mi').value.trim();if(!v)return;c.m.push(['me',v]);ms.insertAdjacentHTML('beforeend',`<div class="bubble me">${esc(v)}</div>`);$('#mi').value='';ms.scrollTop=1e5;store.set('sms',convs)};
   }
-  list();
+  {const k=window.MSN?convs.findIndex(c=>c.n===window.MSN):-1;k>=0?thread(k):list()}
 };
 
 /* ---- Maps ---- */
@@ -587,7 +610,7 @@ function draw(){if(!CALL){fc.style.display='none';return}const {c,st}=CALL,sec=C
 let WAO=null,WAR=null;const TY={};
 function msgIn(id,x){const c=byId(id),h=CH[id]=CH[id]||{u:0,m:[]};h.m.push({f:'t',x,t:hm()});const seen=current==='whatsapp'&&WAO===id&&!locked;if(!seen){h.u++;if(CFG.wasnd)ding();vib(120);addNotif('whatsapp',c.n,x,id);if(!locked)banner(ICONS.whatsapp(),c.n,x,()=>goChat(id))}svC();badges();WAR&&WAR()}
 function goChat(id){const go=()=>{if(current==='whatsapp'){WAO=id;WAR&&WAR()}else{const w=!!current;if(w)closeApp();WAO=id;setTimeout(()=>openApp('whatsapp'),w?450:0)}};locked?unlock(go):go()}
-APPS.whatsapp=(b)=>{b.style.background='#fff';cleanup=()=>{WAR=null;WAO=null};
+APPS.whatsapp=(b)=>{b.style.background='#fff';cleanup=()=>{WAR=null};
  const tk=m=>m.f==='me'?`<span style="color:${m.s==='read'?'#34b7f1':'#8696a0'};font-size:12px"> ${m.s==='sent'?'✓':'✓✓'}</span>`:'';
  function list(){b.innerHTML=`<div class="big" style="padding-top:62px">Chats</div><div style="flex:1;overflow:auto">${CT.filter(c=>c.n).map(c=>{const h=CH[c.id]||{u:0,m:[]},l=h.m[h.m.length-1]||{x:'',t:''};return `<div class="row" data-id="${c.id}" style="padding:10px 14px"><div style="width:52px;height:52px;border-radius:50%;background:${c.c};color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px;flex:none">${c.n[0]}</div><div style="flex:1;min-width:0"><div style="display:flex;justify-content:space-between"><b>${c.n}</b><span style="font-size:13px;color:${h.u?'#25d366':'#8e8e93'}">${l.t}</span></div><div style="display:flex;justify-content:space-between;color:#8e8e93;font-size:15px"><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${l.f==='me'?'✓ ':''}${esc(l.x)}</span>${h.u?`<span style="background:#25d366;color:#fff;border-radius:50%;min-width:20px;height:20px;font-size:12px;display:flex;align-items:center;justify-content:center">${h.u}</span>`:''}</div></div></div>`}).join('')}</div>`;
   b.querySelectorAll('[data-id]').forEach(e=>e.onclick=()=>{WAO=e.dataset.id;CH[WAO].u=0;svC();badges();render()})}
@@ -653,6 +676,7 @@ APPS.help=(b,id,back)=>{
   ['Unlock','Swipe up on the lock screen. On a computer you can also press Enter or the up arrow.'],
   ['Open and close apps','Tap an icon to open it. Swipe up from the bottom bar, or click it, to go back home. On a computer, Esc also goes home.'],
   ['Lock the phone','Double-tap the Dynamic Island area at the top. Esc on the home screen also locks it. Triple-tap opens the quick trigger panel.'],
+  ['App switcher','Swipe up from the bottom bar and pause for a moment (or press W on a computer) to see your open apps. Swipe sideways to browse, tap a card to open it, swipe a card up to close it. A quick flick goes straight home. Open apps remember where you were until you close them.'],
   ['Dock and badges','The bottom dock holds Phone, Safari, Clock and Camera. Red badges on icons count unread messages and missed calls.']])+
  card('Display modes',[
   ['Auto','On a phone it fills the whole screen and the real clock, battery and island show. On a computer you see a framed iPhone.'],
@@ -1042,7 +1066,7 @@ function igGo(cid){
 
 /* the app */
 APPS.instagram=(b)=>{
-  IGV=IGPEND||{tab:'home',view:null,th:null};IGPEND=null;
+  IGV=IGPEND||IGV||{tab:'home',view:null,th:null};IGPEND=null;
   b.style.background='#fff';b.style.overflow='hidden';
   let stT=null,lastTap=0,lastId='',rc=0;
   const I=s=>b.querySelector(s),pp=id=>IGPOSTS.find(p=>p.id===id);
@@ -1296,7 +1320,7 @@ function gmSync(){BADGES.gmail=gmUnread();buildHome();gmSave()}
 gmSync();
 if(gmFirst){GM.filter(m=>m.u).slice(0,2).forEach((m,i)=>NT.push({id:'gm'+i,app:'gmail',title:m.name,text:m.subj+' — '+m.prev,t:m.t,cid:'mail:'+m.id}));NT.sort((a,b)=>a.t-b.t);svN();renderNotifs()}
 
-let GMR=null,GMGO=null,GMPEND=null;
+let GMR=null,GMGO=null,GMPEND=null,GMKEEP=null;
 function gmIn(g){
   const m=Object.assign({id:'m'+Date.now()+Math.random().toString(36).slice(2,5),t:Date.now(),u:1,star:0,arch:0,anim:1},g);
   GM.unshift(m);gmSync();
@@ -1312,10 +1336,10 @@ function gmGo(cid){
 }
 
 APPS.gmail=(b)=>{
-  let view=GMPEND&&GMPEND.id&&GM.find(m=>m.id===GMPEND.id)?GMPEND.id:null,filt='all';GMPEND=null;
+  let view=GMPEND&&GMPEND.id&&GM.find(m=>m.id===GMPEND.id)?GMPEND.id:(!GMPEND&&GMKEEP&&GM.find(m=>m.id===GMKEEP)?GMKEEP:null),filt='all';GMPEND=null;
   b.style.background='#fff';b.style.overflow='hidden';
   const I=s=>b.querySelector(s);
-  cleanup=()=>{GMR=null;GMGO=null;b.style.overflow='';b.style.background=''};
+  cleanup=()=>{GMR=null;GMGO=null;GMKEEP=view;b.style.overflow='';b.style.background=''};
   GMGO=P=>{view=P.id&&GM.find(m=>m.id===P.id)?P.id:null;render()};
   const ic=(p,w)=>`<svg width="${w||24}" height="${w||24}" viewBox="0 0 24 24" fill="none" stroke="#444746" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
   const IC={back:ic('<path d="M15 4 7 12l8 8"/>',26),arch:ic('<path d="M3 4h18v4H3zM5 8v12h14V8M10 12h4"/>'),del:ic('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>'),mail:ic('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>'),star:on=>`<svg width="24" height="24" viewBox="0 0 24 24" fill="${on?'#f4b400':'none'}" stroke="${on?'#f4b400':'#5f6368'}" stroke-width="1.8" stroke-linejoin="round"><path d="m12 3 2.700 5.600 6.100.8-4.500 4.200 1.100 6L12 16.700 6.600 19.600l1.100-6L3.200 9.400l6.100-.8z"/></svg>`};
@@ -1375,6 +1399,105 @@ function runGmHash(){
   history.replaceState(null,'',location.pathname+location.search);
 }
 addEventListener('hashchange',runGmHash);runGmHash();
+
+/* ================= APP SWITCHER ================= */
+const swcss=document.createElement('style');swcss.textContent=`
+#swtch{position:absolute;inset:0;z-index:75;display:none;opacity:0;transition:opacity .25s}
+#swtch.show{opacity:1}
+#swtch .swbg{position:absolute;inset:0;background:rgba(18,18,24,.5);backdrop-filter:blur(28px) saturate(1.3);-webkit-backdrop-filter:blur(28px) saturate(1.3)}
+#swtch .swsc{position:absolute;inset:0;padding-bottom:30px;display:flex;align-items:center;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;touch-action:pan-x;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+#swtch .swsc::-webkit-scrollbar{display:none}
+#swtch .swc{flex:none;margin:0 11px;scroll-snap-align:center;display:flex;flex-direction:column;gap:10px;transform:scale(1.18);opacity:0;transition:transform .32s cubic-bezier(.2,.8,.2,1),opacity .28s;cursor:pointer}
+#swtch.show .swc{transform:none;opacity:1}
+#swtch .swh{display:flex;align-items:center;gap:8px;color:#fff;font-size:14px;font-weight:600;padding-left:6px;text-shadow:0 1px 4px rgba(0,0,0,.4);pointer-events:none}
+#swtch .swh .fni{width:26px;height:26px;border-radius:6px}
+#swtch .swh .fni>div{transform:scale(.42)}
+#swtch .swp{position:relative;overflow:hidden;border-radius:26px;box-shadow:0 10px 34px rgba(0,0,0,.45);pointer-events:none}
+#swtch .swp>div{position:absolute;left:0;top:0;transform-origin:0 0;display:flex;flex-direction:column;overflow:hidden;pointer-events:none}
+#swtch .abc{flex:1;overflow:hidden;position:relative;display:flex;flex-direction:column;min-height:0}
+#swtch .swe{position:absolute;inset:0;display:none;align-items:center;justify-content:center;color:rgba(255,255,255,.85);font-size:22px;font-weight:600;pointer-events:none}`;
+document.head.appendChild(swcss);
+const swo=document.createElement('div');swo.id='swtch';$('#screen').appendChild(swo);
+let swD=null,swWT=0,SWSTEP=0;
+
+/* freeze a static picture of the app (cloned DOM) when it is left */
+function snapApp(id){
+  try{
+    const w=win.offsetWidth,h=win.offsetHeight;if(!w||!h||!body.firstChild)return;
+    const c=body.cloneNode(true),o=body.querySelectorAll('input,textarea'),n=c.querySelectorAll('input,textarea');
+    o.forEach((x,i)=>{if(!n[i])return;if(x.tagName==='TEXTAREA')n[i].textContent=x.value;else n[i].setAttribute('value',x.value)});
+    c.removeAttribute('id');c.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));c.className='abc';
+    SNAP[id]={n:c,w,h,bg:win.style.background||'#fff'};
+  }catch(e){}
+}
+/* closing a card = really quitting the app: forget its screen and reset its navigation state */
+function killApp(id){const i=RECENT.indexOf(id);if(i>=0)RECENT.splice(i,1);delete SNAP[id];KILL[id]&&KILL[id]()}
+KILL.whatsapp=()=>{WAO=null};
+KILL.instagram=()=>{IGV=null;IGSCR=0};
+KILL.gmail=()=>{GMKEEP=null};
+KILL.clock=()=>{window.CLTAB=null};
+KILL.notes=()=>{window.NTE=null};
+KILL.messages=()=>{window.MSN=null};
+
+function openSwitcher(){
+  if(SWO||locked||CALL)return;
+  if(!current&&!RECENT.length)return;
+  if(window.ncOpen)closeNC(true);
+  if(current){hbEnd();closeApp()}
+  const L=RECENT.filter(id=>SNAP[id]),W=$('#screen').offsetWidth,cw=Math.round(W*.6),sp=`<div style="flex:none;width:${Math.max(0,(W-cw)/2-11)}px;height:1px"></div>`;
+  SWSTEP=cw+22;
+  swo.innerHTML=`<div class="swbg"></div><div class="swsc" id="swsc">${sp}${L.map(id=>{const s=SNAP[id],k=cw/s.w;return `<div class="swc" data-id="${id}" style="width:${cw}px"><div class="swh"><div class="fni"><div>${ICONS[id]?ICONS[id]():''}</div></div>${NAMES[id]||id}</div><div class="swp" style="width:${cw}px;height:${Math.round(s.h*k)}px"><div style="width:${s.w}px;height:${s.h}px;transform:scale(${k});background:${s.bg};color:#000"></div></div></div>`}).join('')}${sp}</div><div class="swe" style="${L.length?'':'display:flex'}">No Recent Apps</div>`;
+  swo.querySelectorAll('.swc').forEach(c=>c.querySelector('.swp>div').appendChild(SNAP[c.dataset.id].n));
+  swo.style.display='block';SWO=true;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>swo.classList.add('show')));
+}
+function closeSwitcher(){
+  if(!SWO)return;SWO=false;swo.classList.remove('show');
+  setTimeout(()=>{if(!SWO){swo.style.display='none';swo.innerHTML=''}},280);
+}
+function swOpen(c){const id=c.dataset.id,r=c.querySelector('.swp').getBoundingClientRect();closeSwitcher();openApp(id,r)}
+function swKill(c){
+  killApp(c.dataset.id);c.style.pointerEvents='none';
+  c.style.transition='transform .26s ease-in,opacity .26s';c.style.transform='translateY(-640px)';c.style.opacity='0';
+  setTimeout(()=>{c.style.overflow='hidden';c.style.transition='width .22s,margin .22s';c.style.width='0px';c.style.margin='0'},230);
+  setTimeout(()=>{c.remove();if(!swo.querySelector('.swc')){const e=swo.querySelector('.swe');if(e)e.style.display='flex';setTimeout(closeSwitcher,550)}},470);
+}
+/* gestures inside the switcher: tap = open, drag up = close, sideways = browse */
+addEventListener('pointerdown',e=>{
+  if(!SWO)return;const sc=e.target.closest&&e.target.closest('#swsc');if(!sc)return;
+  swD={sc,c:e.target.closest('.swc'),x:e.clientX,y:e.clientY,sx:sc.scrollLeft,m:null,mouse:e.pointerType==='mouse'};
+});
+addEventListener('pointermove',e=>{
+  if(!swD)return;const d=swD,k=SC(),dx=(e.clientX-d.x)/k,dy=(e.clientY-d.y)/k;
+  if(!d.m&&Math.hypot(dx,dy)>8)d.m=(d.c&&dy<0&&-dy>Math.abs(dx)*1.2)?'v':'h';
+  if(d.m==='v'){const y=dy<0?dy:dy*.2;d.c.style.transition='none';d.c.style.transform=`translateY(${y}px)`;d.c.style.opacity=Math.max(.25,1+y/600)}
+  else if(d.m==='h'&&d.mouse){d.sc.style.scrollSnapType='none';d.sc.scrollLeft=d.sx-dx}
+});
+addEventListener('pointerup',e=>{
+  if(!swD)return;const d=swD;swD=null;const dy=(e.clientY-d.y)/SC();
+  d.sc.style.scrollSnapType='';
+  if(d.m==='v'){if(dy<-90)swKill(d.c);else{d.c.style.transition='';d.c.style.transform='';d.c.style.opacity=''}}
+  else if(d.m==='h'){if(d.mouse&&SWSTEP)d.sc.scrollTo({left:Math.max(0,Math.round(d.sc.scrollLeft/SWSTEP))*SWSTEP,behavior:'smooth'})}
+  else if(d.c)swOpen(d.c);
+  else closeSwitcher();
+});
+addEventListener('pointercancel',()=>{
+  if(!swD)return;const d=swD;swD=null;d.sc.style.scrollSnapType='';
+  if(d.m==='v'&&d.c){d.c.style.transition='';d.c.style.transform='';d.c.style.opacity=''}
+});
+/* mouse wheel steps one card at a time */
+addEventListener('wheel',e=>{
+  if(!SWO)return;const sc=$('#swsc');if(!sc||Math.abs(e.deltaY)<=Math.abs(e.deltaX))return;
+  e.preventDefault();const t=Date.now();if(t-swWT<240)return;swWT=t;
+  sc.scrollTo({left:Math.max(0,Math.round(sc.scrollLeft/SWSTEP)+(e.deltaY>0?1:-1))*SWSTEP,behavior:'smooth'});
+},{passive:false});
+/* keyboard: W toggles, Esc closes (capture phase so it does not also lock the phone) */
+addEventListener('keydown',e=>{if(SWO&&e.key==='Escape'){e.stopImmediatePropagation();closeSwitcher()}},true);
+addEventListener('keydown',e=>{
+  if(e.target.closest&&e.target.closest('input,textarea,select'))return;
+  if(e.metaKey||e.ctrlKey||e.altKey)return;
+  if(e.key.toLowerCase()==='w')SWO?closeSwitcher():openSwitcher();
+});
 
 /* ---------- boot ---------- */
 tick();
