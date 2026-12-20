@@ -1749,9 +1749,13 @@ function shakeStop(){SHK.on=false;removeEventListener('devicemotion',shakeMotion
 tick();
 
 /* ---------- invite via WhatsApp (Settings + Help) ----------
-   A plain <a> link to WhatsApp's app scheme (whatsapp://send): it skips the wa.me web page and opens the app straight on its contact picker.
+   Plain links straight into the WhatsApp app (no share sheet).
    Glyph = the OFFICIAL file from Meta's WhatsApp brand resources, saved unchanged as icons/whatsapp-glyph.svg */
-const WA_URL='whatsapp://send?text='+encodeURIComponent('Try fhone, the iPhone simulator: https://easylandx.github.io/fhone/');
+const WA_TEXT='Try fhone, the iPhone simulator: https://easylandx.github.io/fhone/';
+const WA_Q='text='+encodeURIComponent(WA_TEXT);
+/* Straight into WhatsApp, no share sheet and no extra step: Android uses an intent link (opens the app directly, no browser prompt),
+   iPhone / desktop use the whatsapp:// scheme (opens the app on its contact picker). */
+const WA_URL=/Android/i.test(navigator.userAgent)?'intent://send?'+WA_Q+'#Intent;scheme=whatsapp;package=com.whatsapp;end':'whatsapp://send?'+WA_Q;
 {const a=document.getElementById('waDesk');if(a)a.href=WA_URL}
 const waRow=id=>`<a id="${id}" href="${WA_URL}" style="margin:0 16px 22px;background:#fff;border-radius:12px;padding:10px 16px;display:flex;gap:12px;align-items:center;cursor:pointer;text-decoration:none;color:#000"><img src="/fhone/icons/whatsapp-glyph.svg" width="30" height="30" alt="" onerror="this.style.display='none'"><span style="flex:1;font-size:17px">Invite friends</span><span class="grey" style="font-size:15px">WhatsApp</span>${svgI.chev}</a>`;
 {const _s2=APPS.settings;APPS.settings=(b)=>{_s2(b);const r=b.querySelector('#fhrow');if(r)r.insertAdjacentHTML('afterend',waRow('warow'))}}
