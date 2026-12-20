@@ -226,21 +226,23 @@ function unlock(then){
   if(then)setTimeout(then,150);
 }
 function doLock(){
+  if(window.ncOpen)closeNC(true);
   if(current)closeApp(true);
+  setTimeout(()=>window.renderNotifs&&renderNotifs(),0);
   locked=true;lock.style.transition='transform .4s cubic-bezier(.2,.8,.2,1)';lock.style.transform='translateY(0)';lock.style.pointerEvents='auto';
   $('#home').classList.add('away');$('#dock').classList.add('away');
 }
 let dragY=null;
-lock.addEventListener('pointerdown',e=>{if(e.target.closest('.lbtn'))return;dragY=e.clientY;lock.style.transition='none';lock.setPointerCapture(e.pointerId)});
+lock.addEventListener('pointerdown',e=>{if(e.target.closest('.lbtn,.nx,.fnbtn'))return;dragY=e.clientY;lock.style.transition='none';lock.setPointerCapture(e.pointerId)});
 lock.addEventListener('pointermove',e=>{if(dragY===null)return;const dy=Math.min(0,(e.clientY-dragY)/(parseFloat($('#stage').style.transform.slice(6))||1));lock.style.transform=`translateY(${dy}px)`;const p=Math.min(1,-dy/400);$('#home').style.opacity='';$('#home').classList.toggle('away',p<.15)});
 lock.addEventListener('pointerup',e=>{if(dragY===null)return;const dy=(e.clientY-dragY)/(parseFloat($('#stage').style.transform.slice(6))||1);dragY=null;lock.style.transition='';if(dy<-140)unlock();else{lock.style.transform='translateY(0)';$('#home').classList.add('away')}});
 lock.addEventListener('wheel',e=>{if(e.deltaY>20)unlock()});
-addEventListener('keydown',e=>{if(e.key==='ArrowUp'||e.key==='Enter'){if(locked)unlock();} if(e.key==='Escape'&&!locked&&!(window.qp&&qp.classList.contains('show'))){current?goHome():doLock()}});
+addEventListener('keydown',e=>{if(e.key==='ArrowUp'||e.key==='Enter'){if(locked)unlock();} if(e.key==='Escape'&&!locked&&!window.ncOpen&&!(window.qp&&qp.classList.contains('show'))){current?goHome():doLock()}});
 $('#flash').onclick=e=>{e.stopPropagation();const f=$('#flash');f.classList.toggle('on');$('#wall').style.filter=f.classList.contains('on')?'brightness(1.8) saturate(.5)':''};
 $('#lcam').onclick=e=>{e.stopPropagation();unlock(()=>openApp('camera'))};
-$('#homebar').addEventListener('click',()=>{if(locked)unlock();else if(current)goHome()});
+$('#homebar').addEventListener('click',()=>{if(window.ncOpen)closeNC();else if(locked)unlock();else if(current)goHome()});
 let hbY=null;$('#homebar').addEventListener('pointerdown',e=>hbY=e.clientY);
-addEventListener('pointerup',e=>{if(hbY!==null&&hbY-e.clientY>40){if(locked)unlock();else if(current)goHome()}hbY=null});
+addEventListener('pointerup',e=>{if(hbY!==null&&hbY-e.clientY>40){if(window.ncOpen)closeNC();else if(locked)unlock();else if(current)goHome()}hbY=null});
 $('#stime').addEventListener('dblclick',doLock);
 
 /* ---------- app window ---------- */
@@ -248,7 +250,7 @@ const win=$('#appwin'),body=$('#appbody');
 let cleanup=null;
 function openApp(id,fromRect){
   if(current)return;
-  current=id;
+  current=id;ntOpened(id);
   const el=document.querySelector(`[data-app=${id}] .ic`);
   if(el){const r=el.getBoundingClientRect(),s=$('#screen').getBoundingClientRect();win.style.transformOrigin=`${r.left-s.left+r.width/2}px ${r.top-s.top+r.height/2}px`}
   body.innerHTML='';
@@ -261,6 +263,7 @@ function openApp(id,fromRect){
 }
 function goHome(){closeApp()}
 function closeApp(instant){
+  if(current==='messages')setTimeout(syncSms,0);
   if(cleanup){cleanup();cleanup=null}
   win.classList.remove('open');$('#sbfade').style.opacity=0;current=null;setStatusDark(false);
   if(!locked){$('#home').classList.remove('away')}
@@ -465,7 +468,7 @@ APPS.settings=(b)=>{
 
 /* ---- Messages ---- */
 APPS.messages=(b)=>{
-  const convs=store.get('sms',[{n:'Mom',m:[['them','Are you coming for dinner tonight?']],u:1},{n:'Alex',m:[['them','Check out this place 🔥']],u:1},{n:'Sofia',m:[['them','See you tomorrow!']],u:1},{n:'Carlos',m:[['me','Perfect, thanks!']],u:0},{n:'Laura',m:[['them','Happy holidays 🎄']],u:0}]);
+  const convs=store.get('sms',SMS0());
   const colors=['#ff9500','#5856d6','#34c759','#ff2d55','#00c7be'];
   function list(){
     b.style.background='#fff';
@@ -565,7 +568,7 @@ let spk=false,mute=false;
 const say=(t,c)=>{if(!CFG.voice||!window.speechSynthesis)return;const u=new SpeechSynthesisUtterance(t);u.rate=CFG.rate;u.pitch=Math.min(2,CFG.pitch*((c&&c.p)||1));u.lang='en-US';u.volume=spk?1:.7;speechSynthesis.speak(u)};
 /* banner */
 const nb=document.createElement('div');nb.id='nb';$('#screen').appendChild(nb);let nbt,nbGo;
-function banner(ic,title,txt,go){nb.innerHTML=`<div style="width:38px;height:38px;border-radius:9px;overflow:hidden;flex:none;position:relative">${ic}</div><div style="min-width:0"><b style="font-size:15px">${esc(title)}</b><div style="font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(txt)}</div></div>`;nbGo=go;nb.classList.add('show');clearTimeout(nbt);nbt=setTimeout(()=>nb.classList.remove('show'),4500)}
+function banner(ic,title,txt,go){nb.innerHTML=`<div class="fni"><div>${ic}</div></div><div style="min-width:0"><b style="font-size:15px">${esc(title)}</b><div style="font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(txt)}</div></div>`;nbGo=go;nb.classList.add('show');clearTimeout(nbt);nbt=setTimeout(()=>nb.classList.remove('show'),4500)}
 nb.onclick=()=>{nb.classList.remove('show');nbGo&&nbGo()};
 /* calls */
 const PH='M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25c1.1.37 2.3.57 3.6.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.3.2 2.5.57 3.6a1 1 0 0 1-.25 1z';
@@ -580,7 +583,7 @@ function connect(){clearInterval(rt);clearTimeout(CALL.miss);clearTimeout(CALL.a
 function endCall(k){if(!CALL)return;clearInterval(rt);clearInterval(vt);clearInterval(tt2);clearTimeout(CALL.miss);clearTimeout(CALL.ans);speechSynthesis&&speechSynthesis.cancel();const c=CALL.c,t=ctx().currentTime;tn(480,t,.25,.15,'sine',1);
  const R=store.get('fhrec',[]);R.push({id:c.id,num:c.num,k:k||CALL.dir,t:hm()});store.set('fhrec',R.slice(-40));
  $('#status').classList.toggle('dark',CALL.sd);CALL=null;draw();
- if(k==='miss'){BADGES.phone=(BADGES.phone||0)+1;buildHome();vib([200,100,200]);banner(ICONS.phone(),'Missed call',c.n||c.num,()=>unlock())}}
+ if(k==='miss'){BADGES.phone=(BADGES.phone||0)+1;buildHome();vib([200,100,200]);addNotif('phone','Missed call',(c.n||c.num)+' · mobile','');if(!locked)banner(ICONS.phone(),'Missed call',c.n||c.num,()=>{window.PHT='recents';openFrom('phone')})}}
 function draw(){if(!CALL){fc.style.display='none';return}const {c,st}=CALL,sec=CALL.t0?Math.floor((Date.now()-CALL.t0)/1000):0;fc.style.display='flex';
  const sub=st==='in'?'mobile':st==='out'?'calling…':pad(Math.floor(sec/60))+':'+pad(sec%60);
  const g=[['mute','🎙',mute],['keypad','⌗',0],['speaker','🔊',spk],['add call','＋',0],['FaceTime','📹',0],['contacts','👤',0]];
@@ -591,7 +594,7 @@ function draw(){if(!CALL){fc.style.display='none';return}const {c,st}=CALL,sec=C
  fc.querySelectorAll('[data-g]').forEach(e=>e.onclick=()=>{if(e.dataset.g==='mute')mute=!mute;if(e.dataset.g==='speaker')spk=!spk;draw()})}
 /* WhatsApp */
 let WAO=null,WAR=null;const TY={};
-function msgIn(id,x){const c=byId(id),h=CH[id]=CH[id]||{u:0,m:[]};h.m.push({f:'t',x,t:hm()});const seen=current==='whatsapp'&&WAO===id&&!locked;if(!seen){h.u++;if(CFG.wasnd)ding();vib(120);banner(ICONS.whatsapp(),c.n,x,()=>goChat(id))}svC();badges();WAR&&WAR()}
+function msgIn(id,x){const c=byId(id),h=CH[id]=CH[id]||{u:0,m:[]};h.m.push({f:'t',x,t:hm()});const seen=current==='whatsapp'&&WAO===id&&!locked;if(!seen){h.u++;if(CFG.wasnd)ding();vib(120);addNotif('whatsapp',c.n,x,id);if(!locked)banner(ICONS.whatsapp(),c.n,x,()=>goChat(id))}svC();badges();WAR&&WAR()}
 function goChat(id){const go=()=>{if(current==='whatsapp'){WAO=id;WAR&&WAR()}else{const w=!!current;if(w)closeApp();WAO=id;setTimeout(()=>openApp('whatsapp'),w?450:0)}};locked?unlock(go):go()}
 APPS.whatsapp=(b)=>{b.style.background='#fff';cleanup=()=>{WAR=null;WAO=null};
  const tk=m=>m.f==='me'?`<span style="color:${m.s==='read'?'#34b7f1':'#8696a0'};font-size:12px"> ${m.s==='sent'?'✓':'✓✓'}</span>`:'';
@@ -605,7 +608,7 @@ APPS.whatsapp=(b)=>{b.style.background='#fff';cleanup=()=>{WAR=null;WAO=null};
   b.querySelector('#sd').onclick=send;ti.onkeydown=e=>{if(e.key==='Enter')send()}}
  function render(){WAO?chat():list()}WAR=render;render()};
 /* Phone app */
-APPS.phone=(b)=>{let tab='keypad',num='';BADGES.phone=0;buildHome();
+APPS.phone=(b)=>{let tab=window.PHT||'keypad',num='';window.PHT=null;BADGES.phone=0;buildHome();
  const T=()=>`<div class="tabbar">${[['recents','Recents','⏱'],['keypad','Keypad','⌗'],['contacts','Contacts','👤']].map(([k,l,i])=>`<div data-t="${k}" class="${tab===k?'on':''}"><span style="font-size:22px">${i}</span>${l}</div>`).join('')}</div>`;
  const row=(c,sub,col)=>`<div class="row" data-id="${c.id}" data-n="${esc(c.num)}"><div style="width:40px;height:40px;border-radius:50%;background:${c.c};color:#fff;display:flex;align-items:center;justify-content:center;flex:none">${esc((c.n||'?')[0])}</div><div style="flex:1"><b style="color:${col||'#000'}">${esc(c.n||c.num)}</b><div class="grey" style="font-size:13px">${sub}</div></div></div>`;
  function render(){let h='';
@@ -621,7 +624,7 @@ APPS.phone=(b)=>{let tab='keypad',num='';BADGES.phone=0;buildHome();
  render()};
 /* Simulator settings */
 let AT;const fakeCall=id=>startCall(id?byId(id):rnd(CT),'in'),fakeMsg=(id,x)=>{const c=id?byId(id):rnd(CT.filter(c=>c.m.length));msgIn(c.id,x||rnd(c.m.length?c.m:['Hi!']))};
-function autoLoop(){clearTimeout(AT);if(!CFG.auto)return;AT=setTimeout(()=>{if(!CALL){Math.random()*100<CFG.mix?fakeMsg():fakeCall()}autoLoop()},CFG.every*60000*(.5+Math.random()))}
+function autoLoop(){clearTimeout(AT);if(!CFG.auto)return;AT=setTimeout(()=>{if(!CALL){Math.random()*100<CFG.mix?(Math.random()<.25?fakeSms():fakeMsg()):fakeCall()}autoLoop()},CFG.every*60000*(.5+Math.random()))}
 function fhPanel(b){b.style.background='#f2f2f7';
  const sw=(k,l)=>`<div class="row" style="padding:10px 16px;cursor:default"><span style="flex:1">${l}</span><div class="sw ${CFG[k]?'on':''}" data-sw="${k}"></div></div>`;
  const rg=(k,l,a,z,s)=>`<div class="row" style="padding:10px 16px;cursor:default"><span style="width:118px;font-size:15px">${l}</span><input type="range" data-rg="${k}" min="${a}" max="${z}" step="${s}" value="${CFG[k]}" style="flex:1"><span id="v_${k}" style="width:36px;text-align:right;color:#8e8e93">${CFG[k]}</span></div>`;
@@ -640,7 +643,7 @@ function fhPanel(b){b.style.background='#f2f2f7';
  q('#hlp').onclick=()=>APPS.help(b,'help',()=>{b.innerHTML='';fhPanel(b)});
  q('#tm').onclick=()=>{const id=q('#tc').value,x=q('#tx').value.trim();setTimeout(()=>fakeMsg(id,x),5000)};
  q('#tcall').onclick=()=>{const id=q('#tc').value;setTimeout(()=>fakeCall(id),5000)};
- q('#tr').onclick=()=>{localStorage.removeItem('fhch');localStorage.removeItem('fhrec');location.reload()}}
+ q('#tr').onclick=()=>{localStorage.removeItem('fhch');localStorage.removeItem('fhrec');localStorage.removeItem('fhnt');localStorage.removeItem('sms');location.reload()}}
 const _set=APPS.settings;APPS.settings=(b)=>{_set(b);const sc=b.querySelector('[style*="overflow:auto"]');if(sc){sc.insertAdjacentHTML('afterbegin',`<div id="fhrow" style="margin:0 16px 22px;background:#fff;border-radius:12px;padding:10px 16px;display:flex;gap:12px;align-items:center;cursor:pointer">${ico('#34c759','<svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><path d="'+PH+'"/></svg>')}<span style="flex:1;font-size:17px">Fhone Simulator</span>${svgI.chev}</div>`);sc.querySelector('#fhrow').onclick=()=>fhPanel(b)}};
 
 /* ---------- Help app ---------- */
@@ -673,10 +676,14 @@ APPS.help=(b,id,back)=>{
   ['Notifications','A banner slides down from the island with a “ding”. Tap it to open that chat. The WhatsApp icon shows a red unread count.'],
   ['Chats','Open WhatsApp, pick a chat and type in the bar at the bottom. Contacts answer a few seconds later with replies that fit each person, and you see “typing…” first.'],
   ['Unread','Opening a chat clears its unread count.']])+
+ card('Notifications',[
+  ['Lock screen','Messages, WhatsApp and missed calls stack under the clock. Three show at first, tap “Show more” for the rest. Tap one to unlock and open it, or swipe it sideways to clear it.'],
+  ['Notification Center','With the phone unlocked, swipe down from the top left of the screen (or press N on a computer) to see everything you missed. Swipe up from the bottom to close it. “Clear all” empties it.'],
+  ['Banners','When the phone is unlocked, a banner drops from the island first. The notification then waits in Notification Center until you open or clear it.']])+
  card('Quick trigger',[
-  ['Panel','Triple-tap the Dynamic Island area (or press Q on a computer). Pick when it arrives (Now to 10 min), who it is from, then tap Call or WhatsApp. Your last choices are remembered.'],
-  ['Keyboard','On a computer: C fires a call and M fires a message, using the delay from the panel. Press a number first (1 for the first contact, 2 for the second…) to pick who it is from.'],
-  ['Links','Open the page with #call=mom or #msg=alex&text=hello at the end. Add &in=30 for seconds or &in=10m for minutes. Use random instead of a name for anyone. Bookmark these or use them in iPhone Shortcuts.']])+
+  ['Panel','Triple-tap the Dynamic Island area (or press Q on a computer). Pick when it arrives (Now to 10 min), who it is from, then tap Call, WhatsApp or SMS. Your last choices are remembered.'],
+  ['Keyboard','On a computer: C fires a call, M a WhatsApp message and S an SMS, using the delay from the panel. Press a number first (1 for the first contact, 2 for the second…) to pick who it is from.'],
+  ['Links','Open the page with #call=mom, #msg=alex&text=hello or #sms=laura at the end. Add &in=30 for seconds or &in=10m for minutes. Use random instead of a name for anyone. Bookmark these or use them in iPhone Shortcuts.']])+
  card('Simulating a day',[
   ['Random mode','In Settings → Fhone Simulator, turn on “Random calls & messages”. Set how often something happens and the mix of messages versus calls.'],
   ['Trigger now','Pick a contact, optionally type the message text, then tap WhatsApp or Incoming call. It arrives in 5 seconds, which gives you time to lock the phone or leave the app.'],
@@ -703,8 +710,8 @@ const QD=[[0,'Now'],[5,'5 s'],[30,'30 s'],[60,'1 min'],[300,'5 min'],[600,'10 mi
 const fmtD=n=>n<60?n+' s':Math.round(n/60)+' min';
 function qfire(kind,id,x,sec){
   const lbl=id?(byId(id).n||byId(id).num):'Random';
-  setTimeout(()=>{kind==='call'?fakeCall(id||null):fakeMsg(id||null,x||undefined)},sec*1000);
-  toast(`${kind==='call'?'📞 Call':'💬 Message'} from <b>${esc(lbl)}</b> ${sec?'in '+fmtD(sec):'now'}`,2500);
+  setTimeout(()=>{kind==='call'?fakeCall(id||null):kind==='sms'?fakeSms(id||null,x||undefined):fakeMsg(id||null,x||undefined)},sec*1000);
+  toast(`${kind==='call'?'📞 Call':kind==='sms'?'✉️ SMS':'💬 Message'} from <b>${esc(lbl)}</b> ${sec?'in '+fmtD(sec):'now'}`,2500);
 }
 function openQP(){
   const list=CT.filter(c=>c.n);
@@ -713,7 +720,7 @@ function openQP(){
   <div class="lb">Arrives in</div><div class="chips">${QD.map(([v,l])=>`<div class="chip ${CFG.qd===v?'on':''}" data-d="${v}">${l}</div>`).join('')}</div>
   <div class="lb">From</div><div class="cts">${tile('','Random','#8e8e93','🎲')}${list.map(c=>tile(c.id,c.n,c.c,esc(c.n[0]))).join('')}</div>
   <input id="qt" placeholder="Message text (empty = random)" style="width:100%;margin-top:14px;border:1px solid #d1d1d6;border-radius:10px;padding:10px;font-size:16px;user-select:text;background:#fff">
-  <div style="display:flex;gap:10px;margin-top:12px"><button class="pill" id="qc" style="flex:1;background:#34c759;color:#fff;padding:13px;font-size:17px">Call</button><button class="pill" id="qm" style="flex:1;background:#25d366;color:#fff;padding:13px;font-size:17px">WhatsApp</button></div></div>`;
+  <div style="display:flex;gap:10px;margin-top:12px"><button class="pill" id="qc" style="flex:1;background:#34c759;color:#fff;padding:13px;font-size:17px">Call</button><button class="pill" id="qm" style="flex:1;background:#25d366;color:#fff;padding:13px;font-size:17px">WhatsApp</button><button class="pill" id="qs" style="flex:1;background:#007aff;color:#fff;padding:13px;font-size:17px">SMS</button></div></div>`;
   qp.classList.add('show');
   qp.onclick=e=>{if(e.target===qp)closeQP()};
   const q=x=>qp.querySelector(x);
@@ -721,7 +728,7 @@ function openQP(){
   qp.querySelectorAll('.chip').forEach(e=>e.onclick=()=>{CFG.qd=+e.dataset.d;sv();qp.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c===e))});
   qp.querySelectorAll('.ct').forEach(e=>e.onclick=()=>{CFG.qc=e.dataset.id;sv();qp.querySelectorAll('.ct').forEach(c=>c.classList.toggle('on',c===e))});
   const go=k=>{const x=q('#qt').value.trim();closeQP();qfire(k,CFG.qc,x,CFG.qd)};
-  q('#qc').onclick=()=>go('call');q('#qm').onclick=()=>go('msg');
+  q('#qc').onclick=()=>go('call');q('#qm').onclick=()=>go('msg');q('#qs').onclick=()=>go('sms');
 }
 function closeQP(){qp.classList.remove('show');qp.innerHTML=''}
 let ksel='';
@@ -731,12 +738,14 @@ addEventListener('keydown',e=>{
   const k=e.key.toLowerCase(),list=CT.filter(c=>c.n);
   if(k==='q'){qp.classList.contains('show')?closeQP():openQP();return}
   if(k==='escape'&&qp.classList.contains('show')){closeQP();return}
-  if(/^[1-9]$/.test(k)){const c=list[+k-1];if(c){ksel=c.id;toast(`<span>Contact: <b>${esc(c.n)}</b>. Press C for a call or M for a message.</span>`,2500)}return}
-  if(k==='c'||k==='m'){const id=ksel;ksel='';qfire(k==='c'?'call':'msg',id,'',CFG.qd)}
+  if(k==='escape'&&window.ncOpen){closeNC();return}
+  if(k==='n'){window.ncOpen?closeNC():(!locked&&!CALL&&openNC());return}
+  if(/^[1-9]$/.test(k)){const c=list[+k-1];if(c){ksel=c.id;toast(`<span>Contact: <b>${esc(c.n)}</b>. Press C for a call, M for a WhatsApp or S for an SMS.</span>`,2500)}return}
+  if(k==='c'||k==='m'||k==='s'){const id=ksel;ksel='';qfire(k==='c'?'call':k==='s'?'sms':'msg',id,'',CFG.qd)}
 });
 function runHash(){
-  const h=location.hash.slice(1);if(!/(^|&)(call|msg)=/.test(h))return;
-  const p=new URLSearchParams(h),t=p.has('call')?'call':'msg',v=p.get(t)||'';
+  const h=location.hash.slice(1);if(!/(^|&)(call|msg|sms)=/.test(h))return;
+  const p=new URLSearchParams(h),t=p.has('call')?'call':p.has('sms')?'sms':'msg',v=p.get(t)||'';
   const id=CT.find(c=>c.id===v&&c.n)?v:'';
   const m=/^(\d+(?:\.\d+)?)([sm]?)$/.exec(p.get('in')||'5');
   const sec=m?(+m[1])*(m[2]==='m'?60:1):5;
@@ -744,6 +753,98 @@ function runHash(){
   history.replaceState(null,'',location.pathname+location.search);
 }
 addEventListener('hashchange',runHash);runHash();
+
+/* ---------- Notifications: lock screen + Notification Center ---------- */
+const SMS0=()=>[{n:'Mom',m:[['them','Are you coming for dinner tonight?']],u:1},{n:'Alex',m:[['them','Check out this place 🔥']],u:1},{n:'Sofia',m:[['them','See you tomorrow!']],u:1},{n:'Carlos',m:[['me','Perfect, thanks!']],u:0},{n:'Laura',m:[['them','Happy holidays 🎄']],u:0}];
+const SVC=[['Banco Santander','Your verification code is 481 223. Never share it with anyone.'],['DHL Parcel','Your parcel will be delivered today between 14:00 and 18:00.'],['Movistar','You have used 80% of your mobile data this month.'],['Amazon','Your order has been shipped and arrives tomorrow.'],['Carrefour','Your order is ready for pick-up.']];
+let NT=store.get('fhnt',null);
+if(!NT){NT=[];let k=1;
+  Object.keys(CH).forEach(id=>{const h=CH[id];if(h.u>0){h.m.filter(m=>m.f==='t').slice(-Math.min(h.u,2)).forEach(m=>NT.push({id:'s'+(k),app:'whatsapp',title:byId(id).n,text:m.x,t:Date.now()-(k++)*7*60000,cid:id}))}});
+  SMS0().filter(c=>c.u).forEach(c=>NT.push({id:'s'+(k),app:'messages',title:c.n,text:c.m[c.m.length-1][1],t:Date.now()-(k++)*11*60000,cid:''}));
+  NT.sort((a,b)=>a.t-b.t);store.set('fhnt',NT)}
+const svN=()=>store.set('fhnt',NT.slice(-60));
+function addNotif(app,title,text,cid){NT.push({id:'n'+Date.now()+Math.random().toString(36).slice(2,5),app,title,text,t:Date.now(),cid});svN();renderNotifs()}
+function prune(){const keep={};NT=NT.slice().reverse().filter(n=>{if(n.app!=='whatsapp')return true;const u=(CH[n.cid]||{u:0}).u;keep[n.cid]=(keep[n.cid]||0)+1;return keep[n.cid]<=u}).reverse()}
+function ntOpened(id){if(id==='messages'||id==='phone'){NT=NT.filter(n=>n.app!==id);svN()}}
+function syncSms(){const c=store.get('sms',SMS0());BADGES.messages=c.reduce((a,x)=>a+(x.u||0),0);buildHome()}
+function openFrom(app){const go=()=>{if(current){closeApp();setTimeout(()=>openApp(app),450)}else openApp(app)};locked?unlock(go):go()}
+function smsIn(from,text){
+  const convs=store.get('sms',SMS0());let i=convs.findIndex(c=>c.n===from),cv;
+  if(i<0)cv={n:from,m:[],u:0};else cv=convs.splice(i,1)[0];
+  cv.m.push(['them',text]);cv.u=(cv.u||0)+1;convs.unshift(cv);store.set('sms',convs);
+  BADGES.messages=convs.reduce((a,x)=>a+(x.u||0),0);buildHome();
+  if(CFG.wasnd)ding();vib(120);addNotif('messages',from,text,'');
+  if(!locked)banner(ICONS.messages(),from,text,()=>openFrom('messages'));
+}
+function fakeSms(id,x){
+  if(id){const c=byId(id);smsIn(c.n||c.num,x||rnd(c.m.length?c.m:['Hi!']));return}
+  if(Math.random()<.7){const v=rnd(SVC);smsIn(v[0],x||v[1])}else{const c=rnd(CT.filter(c=>c.n&&c.m.length));smsIn(c.n,x||rnd(c.m))}
+}
+const ntcss=document.createElement('style');ntcss.textContent=`.fnl{position:absolute;left:16px;right:16px;top:244px;bottom:132px;display:flex;flex-direction:column;gap:8px;overflow:hidden}.fnl.nx{overflow:auto;touch-action:pan-y}.fnl.nx::-webkit-scrollbar{display:none}.fnt{display:flex;gap:10px;align-items:flex-start;background:rgba(235,235,240,.74);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);color:#000;border-radius:22px;padding:11px 12px;touch-action:pan-y;flex:none;transition:transform .22s,opacity .22s;cursor:pointer}.fni{width:38px;height:38px;border-radius:9px;overflow:hidden;flex:none;position:relative}.fni>div{width:62px;height:62px;transform:scale(.613);transform-origin:0 0}.fnb{min-width:0;flex:1}.fnh{display:flex;justify-content:space-between;gap:8px;font-size:15px}.fnh b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fnh span{font-size:12px;color:#6d6d72;flex:none;padding-top:2px}.fnx{font-size:14px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:#1c1c1e;word-break:break-word}.fnbtn{align-self:center;background:rgba(235,235,240,.74);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);color:#000;border-radius:16px;padding:7px 14px;font-size:14px;cursor:pointer;flex:none}#nc{position:absolute;inset:0;z-index:80;transform:translateY(-100%);transition:transform .4s cubic-bezier(.2,.8,.2,1)}#nc.open{transform:none}#nc.drag{transition:none}#nc .ov{position:absolute;inset:0;background:rgba(0,0,0,.32);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px)}#nc .col{position:absolute;inset:0;display:flex;flex-direction:column;padding-top:max(60px,calc(var(--sat,0px) + 6px));color:#fff}#nc .hd{display:flex;justify-content:space-between;align-items:center;padding:0 20px 12px;font-size:22px;font-weight:700}#nc .fnl{position:relative;left:auto;right:auto;top:auto;bottom:auto;margin:0 16px;flex:1;overflow:auto;padding-bottom:12px;touch-action:pan-y}#nc .fnl::-webkit-scrollbar{display:none}#nc .grab{height:46px;flex:none;display:flex;align-items:center;justify-content:center;touch-action:none;cursor:pointer}#nc .grab i{width:140px;height:5px;border-radius:3px;background:rgba(255,255,255,.85)}.fnempty{color:rgba(255,255,255,.75);text-align:center;margin-top:60px;font-size:18px}#ntop{position:absolute;top:0;left:0;width:62%;height:max(30px,calc(var(--sat,0px) - 6px));z-index:99}`;document.head.appendChild(ntcss);
+const flist=document.createElement('div');flist.className='fnl';flist.id='flist';lock.appendChild(flist);
+const nc=document.createElement('div');nc.id='nc';nc.innerHTML='<div class="wall"></div><div class="ov"></div><div class="col"><div class="hd"><span>Notification Centre</span><span id="ncclr"></span></div><div class="fnl" id="nclist"></div><div class="grab" id="ncgrab"><i></i></div></div>';$('#screen').appendChild(nc);
+const ntop=document.createElement('div');ntop.id='ntop';$('#screen').appendChild(ntop);
+window.ncOpen=false;let ntExp=false;
+const ago=t=>{const m=Math.floor((Date.now()-t)/60000);return m<1?'now':m<60?m+'m ago':m<1440?Math.floor(m/60)+'h ago':'Yesterday'};
+const ncard=n=>`<div class="fnt" data-nid="${n.id}"><div class="fni"><div>${(ICONS[n.app]||ICONS.messages)()}</div></div><div class="fnb"><div class="fnh"><b>${esc(n.title)}</b><span>${ago(n.t)}</span></div><div class="fnx">${esc(n.text)}</div></div></div>`;
+function renderNotifs(){
+  prune();svN();
+  const L=NT.slice().reverse(),fl=$('#flist');
+  fl.classList.toggle('nx',ntExp&&L.length>3);
+  const show=ntExp?L:L.slice(0,3);
+  fl.innerHTML=show.map(ncard).join('')+(L.length>3?`<div class="fnbtn" id="fmore">${ntExp?'Show less':'Show '+(L.length-3)+' more'}</div>`:'')+(ntExp&&L.length>3?'<div class="fnbtn" id="fclr">Clear all</div>':'');
+  const mo=$('#fmore');if(mo)mo.onclick=()=>{ntExp=!ntExp;renderNotifs()};
+  const cl=$('#fclr');if(cl)cl.onclick=clearAllN;
+  if(window.ncOpen){
+    $('#nclist').innerHTML=L.length?L.map(ncard).join(''):'<div class="fnempty">No Older Notifications</div>';
+    $('#ncclr').innerHTML=L.length?'<span class="fnbtn" id="ncc" style="font-size:14px;font-weight:400">Clear all</span>':'';
+    const c=$('#ncc');if(c)c.onclick=clearAllN;
+  }
+}
+function clearAllN(){NT=[];svN();ntExp=false;renderNotifs()}
+function dropNotif(id,dir){
+  const el=document.querySelector(`.fnt[data-nid="${id}"]`);
+  const fin=()=>{NT=NT.filter(n=>n.id!==id);svN();renderNotifs()};
+  if(el&&dir){el.style.transform=`translateX(${dir*420}px)`;el.style.opacity=0;setTimeout(fin,200)}else fin();
+}
+function openNotif(n){
+  NT=NT.filter(x=>x.id!==n.id);svN();
+  const wasNC=window.ncOpen;if(wasNC)closeNC(true);
+  if(n.app==='whatsapp')goChat(n.cid);else{if(n.app==='phone')window.PHT='recents';openFrom(n.app==='phone'?'phone':'messages')}
+  renderNotifs();
+}
+/* tap / swipe on cards (works on lock screen and in Notification Center) */
+const SC=()=>parseFloat($('#stage').style.transform.slice(6))||1;
+let cd=null;
+addEventListener('pointerdown',e=>{const c=e.target.closest&&e.target.closest('.fnt');cd=c?{c,x:e.clientX,y:e.clientY,sw:false}:null},true);
+addEventListener('pointermove',e=>{if(!cd)return;const dx=(e.clientX-cd.x)/SC(),dy=(e.clientY-cd.y)/SC();if(!cd.sw&&Math.abs(dx)>8&&Math.abs(dx)>Math.abs(dy))cd.sw=true;if(cd.sw){cd.c.style.transition='none';cd.c.style.transform=`translateX(${dx}px)`;cd.c.style.opacity=Math.max(.2,1-Math.abs(dx)/300)}});
+addEventListener('pointerup',e=>{
+  if(!cd)return;const {c,sw}=cd,dx=(e.clientX-cd.x)/SC(),dy=(e.clientY-cd.y)/SC();cd=null;
+  c.style.transition='';
+  if(sw){if(Math.abs(dx)>90)dropNotif(c.dataset.nid,dx>0?1:-1);else{c.style.transform='';c.style.opacity=''}return}
+  if(Math.abs(dx)<8&&Math.abs(dy)<8){const n=NT.find(x=>x.id===c.dataset.nid);if(n)openNotif(n)}
+});
+addEventListener('pointercancel',()=>{if(cd){cd.c.style.transform='';cd.c.style.opacity='';cd=null}});
+/* Notification Center open / close */
+function openNC(){if(locked||CALL)return;window.ncOpen=true;nc.classList.remove('drag');nc.style.transform='';renderNotifs();nc.classList.add('open')}
+function closeNC(quick){window.ncOpen=false;nc.classList.remove('drag');nc.style.transform='';if(quick){nc.style.transition='none';nc.classList.remove('open');void nc.offsetHeight;nc.style.transition=''}else nc.classList.remove('open')}
+let ncD=null;
+const ncStart=e=>{if(locked||CALL||window.ncOpen)return;const r=$('#screen').getBoundingClientRect();if((e.clientX-r.left)/r.width>.62)return;ncD={y:e.clientY}};
+ntop.addEventListener('pointerdown',ncStart);$('#island').addEventListener('pointerdown',ncStart);
+$('#ncgrab').addEventListener('pointerdown',e=>{ncD={y:e.clientY,close:true};e.stopPropagation()});
+$('#ncgrab').addEventListener('click',()=>closeNC());
+addEventListener('pointermove',e=>{
+  if(!ncD)return;const dy=(e.clientY-ncD.y)/SC(),H=nc.offsetHeight;
+  if(ncD.close){if(dy<-6){ncD.moved=true;nc.classList.add('drag');nc.style.transform=`translateY(${Math.max(-H,Math.min(0,dy))}px)`}return}
+  if(dy>8){if(!ncD.moved){ncD.moved=true;window.ncOpen=true;renderNotifs()}nc.classList.add('drag');nc.style.transform=`translateY(${Math.min(0,dy-H)}px)`}
+});
+addEventListener('pointerup',e=>{
+  if(!ncD)return;const d=ncD;ncD=null;if(!d.moved)return;
+  const dy=(e.clientY-d.y)/SC(),H=nc.offsetHeight;nc.classList.remove('drag');nc.style.transform='';
+  if(d.close){dy<-H*.12?closeNC():openNC()}else{dy>H*.2?openNC():closeNC()}
+});
+setInterval(()=>{if(locked||window.ncOpen)renderNotifs()},30000);
+renderNotifs();
 autoLoop();
 
 /* ---------- boot ---------- */
