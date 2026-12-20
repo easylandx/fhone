@@ -1748,16 +1748,20 @@ function shakeStop(){SHK.on=false;removeEventListener('devicemotion',shakeMotion
 /* ---------- boot ---------- */
 tick();
 
-/* ---------- invite via WhatsApp (Settings + Help) ----------
-   Plain links straight into the WhatsApp app (no share sheet).
+/* ---------- invite via WhatsApp (Settings + Help + desktop button) ----------
+   Same method as Fable: on a phone, straight into the app via wa.me; on a computer, WhatsApp Web in a new tab
+   (avoids the browser's "Open WhatsApp?" window that appears when a site launches the desktop app).
    Glyph = the OFFICIAL file from Meta's WhatsApp brand resources, saved unchanged as icons/whatsapp-glyph.svg */
 const WA_TEXT='Try fhone, the iPhone simulator: https://easylandx.github.io/fhone/';
-const WA_Q='text='+encodeURIComponent(WA_TEXT);
-/* Straight into WhatsApp, no share sheet and no extra step: Android uses an intent link (opens the app directly, no browser prompt),
-   iPhone / desktop use the whatsapp:// scheme (opens the app on its contact picker). */
-const WA_URL=/Android/i.test(navigator.userAgent)?'intent://send?'+WA_Q+'#Intent;scheme=whatsapp;package=com.whatsapp;end':'whatsapp://send?'+WA_Q;
-{const a=document.getElementById('waDesk');if(a)a.href=WA_URL}
-const waRow=id=>`<a id="${id}" href="${WA_URL}" style="margin:0 16px 22px;background:#fff;border-radius:12px;padding:10px 16px;display:flex;gap:12px;align-items:center;cursor:pointer;text-decoration:none;color:#000"><img src="/fhone/icons/whatsapp-glyph.svg" width="30" height="30" alt="" onerror="this.style.display='none'"><span style="flex:1;font-size:17px">Invite friends</span><span class="grey" style="font-size:15px">WhatsApp</span>${svgI.chev}</a>`;
+function whatsApp(message){
+  var text=encodeURIComponent(message);
+  var phone=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+  if(phone){window.location.href="https://wa.me/?text="+text;return}
+  var w=window.open("https://web.whatsapp.com/send?text="+text,"_blank");
+  if(!w)window.location.href="https://web.whatsapp.com/send?text="+text;
+}
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('#warow,#wahelp,#waDesk');if(!a)return;e.preventDefault();whatsApp(WA_TEXT)},true);
+const waRow=id=>`<a id="${id}" role="button" style="margin:0 16px 22px;background:#fff;border-radius:12px;padding:10px 16px;display:flex;gap:12px;align-items:center;cursor:pointer;text-decoration:none;color:#000"><img src="/fhone/icons/whatsapp-glyph.svg" width="30" height="30" alt="" onerror="this.style.display='none'"><span style="flex:1;font-size:17px">Invite friends</span><span class="grey" style="font-size:15px">WhatsApp</span>${svgI.chev}</a>`;
 {const _s2=APPS.settings;APPS.settings=(b)=>{_s2(b);const r=b.querySelector('#fhrow');if(r)r.insertAdjacentHTML('afterend',waRow('warow'))}}
 {const _h2=APPS.help;APPS.help=(b,id,back)=>{_h2(b,id,back);const sc=b.querySelector('[style*="overflow:auto"]');if(sc&&sc.firstElementChild)sc.firstElementChild.insertAdjacentHTML('afterend',waRow('wahelp'))}}
 </script>
