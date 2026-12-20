@@ -17,5 +17,5 @@ After updating the app, bump CACHE in sw.js (fhone-v1 -> fhone-v2).
 WhatsApp invite (Settings row, Help row, and a button beside the phone on desktop)
 - Save Meta's official WhatsApp glyph, unchanged, as icons/whatsapp-glyph.svg
   (download it from Meta's WhatsApp brand resources page). Until the file is there the rows show text only.
-- All invite links use whatsapp://send?text=... (opens the WhatsApp app directly, no web page in between).
-  If WhatsApp is not installed on the device, the link does nothing.
+- On touch devices the Settings/Help rows open the iPhone share sheet (no "Open in WhatsApp?" alert); tap WhatsApp there.
+- On desktop the rows and the pill use whatsapp://send?text=... (needs the WhatsApp app; Chrome/Edge can be set to always allow).
