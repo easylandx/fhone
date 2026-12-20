@@ -505,16 +505,6 @@ APPS.appstore=(b)=>{
   <div class="tabbar">${['Today','Games','Apps','Arcade','Search'].map((t,i)=>`<div class="${i?'':'on'}"><svg viewBox="0 0 24 24" fill="${i?'none':'currentColor'}" stroke="currentColor" stroke-width="1.700"><rect x="4" y="4" width="16" height="16" rx="4"/></svg>${t}</div>`).join('')}</div>`;
 };
 
-/* ---- Gmail ---- */
-APPS.gmail=(b)=>{
-  const mails=[['Google','Security alert','New sign-in on your account','9:41','#4285f4'],['LinkedIn','You appeared in 12 searches','See who is viewing your profile','8:15','#0a66c2'],['Amazon','Your order has shipped','Arriving Tuesday, Dec 22','Yesterday','#ff9900'],['Anna Ruiz','Re: Meeting tomorrow','Sounds good, see you at 10!','Yesterday','#e91e63'],['Netflix','New this week','Watch the top picks for you','Dec 18','#e50914'],['Bank','Your monthly statement','Your statement is ready','Dec 15','#34a853'],['Spotify','Your Wrapped is here','Relive your year in music','Dec 12','#1db954']];
-  b.style.background='#fff';
-  b.innerHTML=`<div style="padding:56px 14px 8px;display:flex;gap:10px;align-items:center"><div style="flex:1;background:#eaf1fb;border-radius:26px;height:48px;display:flex;align-items:center;padding:0 16px;gap:12px;color:#5f6368"><span>☰</span><span style="flex:1">Search in mail</span><div style="width:30px;height:30px;border-radius:50%;background:#7e57c2;color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px">G</div></div></div>
-  <div style="padding:6px 18px;font-size:12px;color:#5f6368;font-weight:500">Primary</div><div style="flex:1;overflow:auto">${mails.map((m,i)=>`<div class="row" style="align-items:flex-start;padding:10px 16px"><div style="width:40px;height:40px;border-radius:50%;background:${m[4]};color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;flex:none">${m[0][0]}</div><div style="flex:1;min-width:0"><div style="display:flex;justify-content:space-between"><b style="font-size:15px;${i>2?'font-weight:500':''}">${m[0]}</b><span style="font-size:12px;color:#5f6368">${m[3]}</span></div><div style="font-size:14px;${i>2?'':'font-weight:600'}">${m[1]}</div><div class="grey" style="font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${m[2]}</div></div></div>`).join('')}</div>
-  <div style="position:absolute;right:18px;bottom:110px;background:#c2e7ff;border-radius:16px;padding:16px 20px;font-weight:600;box-shadow:0 3px 10px rgba(0,0,0,.2)">✎ Compose</div>
-  <div class="tabbar" style="height:76px"><div class="on" style="color:#d93025"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 5h18v14H3z" opacity=".3"/><path d="M3 5l9 7 9-7" fill="none" stroke="currentColor" stroke-width="2"/></svg>Mail</div><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.700"><rect x="3" y="6" width="18" height="12" rx="2"/></svg>Meet</div></div>`;
-};
-
 /* ---- WhatsApp ---- */
 APPS.whatsapp=(b)=>{
   const chats=[['Family 👨‍👩‍👧','Dad: Dinner at 9?','9:30',2],['Alex','😂😂😂','9:12',1],['Work team','Reminder: stand-up at 10','8:55',2],['Laura','Voice message (0:14)','Yesterday',0],['Carlos','Ok perfect 👍','Yesterday',0],['Sofia','Thanks!','Sunday',0]];
@@ -542,7 +532,7 @@ APPS.generic=(b,id)=>{b.innerHTML=`<div style="margin:auto;text-align:center;col
 /* ================= FHONE DAILY LIFE: calls, WhatsApp, simulator settings ================= */
 const st_=document.createElement('style');st_.textContent=`#fcall{position:absolute;inset:0;z-index:85;display:none;flex-direction:column;align-items:center;padding-top:110px;color:#fff;background:linear-gradient(#4a5568,#1a202c)}#nb{position:absolute;top:max(52px,calc(var(--sat,0px) - 6px));left:10px;right:10px;z-index:210;background:rgba(235,235,240,.96);color:#000;border-radius:24px;padding:12px;display:flex;gap:10px;align-items:center;transform:translateY(-34px) scale(.35);opacity:0;transform-origin:50% 0;pointer-events:none;transition:transform .45s cubic-bezier(.2,.9,.3,1.15),opacity .25s;box-shadow:0 6px 24px rgba(0,0,0,.3);cursor:pointer}#nb.show{transform:none;opacity:1;pointer-events:auto}.cg{color:#fff;font-size:12px;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer}.cg i{font-style:normal;width:66px;height:66px;border-radius:50%;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;font-size:24px}.cg.on i{background:#fff;color:#000}`;document.head.appendChild(st_);
 const rnd=a=>a[Math.floor(Math.random()*a.length)],hm=()=>{const d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())};
-const CFG=Object.assign({auto:false,every:2,mix:60,ring:.6,voice:true,rate:1,pitch:1,ans:5,vib:true,wasnd:true,mode:'auto',sbfade:true,qd:5,qc:'',fill:false,ig:true,igsnd:true},store.get('fhcfg',{}));
+const CFG=Object.assign({auto:false,every:2,mix:60,ring:.6,voice:true,rate:1,pitch:1,ans:5,vib:true,wasnd:true,mode:'auto',sbfade:true,qd:5,qc:'',fill:false,ig:true,igsnd:true,gm:true,gmsnd:true},store.get('fhcfg',{}));
 const sv=()=>store.set('fhcfg',CFG);
 const applyUI=()=>document.documentElement.classList.toggle('nofade',!CFG.sbfade);applyUI();
 let _tc=0,_tt;$('#island').addEventListener('pointerdown',()=>{_tc++;clearTimeout(_tt);_tt=setTimeout(()=>{const n=_tc;_tc=0;if(n===2&&!locked)doLock();else if(n>=3)openQP()},340)});
@@ -625,7 +615,7 @@ APPS.phone=(b)=>{let tab=window.PHT||'keypad',num='';window.PHT=null;BADGES.phon
  render()};
 /* Simulator settings */
 let AT;const fakeCall=id=>startCall(id?byId(id):rnd(CT),'in'),fakeMsg=(id,x)=>{const c=id?byId(id):rnd(CT.filter(c=>c.m.length));msgIn(c.id,x||rnd(c.m.length?c.m:['Hi!']))};
-function autoLoop(){clearTimeout(AT);if(!CFG.auto)return;AT=setTimeout(()=>{if(!CALL){if(CFG.ig&&Math.random()<.35)igFake();else Math.random()*100<CFG.mix?(Math.random()<.25?fakeSms():fakeMsg()):fakeCall()}autoLoop()},CFG.every*60000*(.5+Math.random()))}
+function autoLoop(){clearTimeout(AT);if(!CFG.auto)return;AT=setTimeout(()=>{if(!CALL){if(CFG.gm&&Math.random()<.3)gmFake();else if(CFG.ig&&Math.random()<.35)igFake();else Math.random()*100<CFG.mix?(Math.random()<.25?fakeSms():fakeMsg()):fakeCall()}autoLoop()},CFG.every*60000*(.5+Math.random()))}
 function fhPanel(b){b.style.background='#f2f2f7';
  const sw=(k,l)=>`<div class="row" style="padding:10px 16px;cursor:default"><span style="flex:1">${l}</span><div class="sw ${CFG[k]?'on':''}" data-sw="${k}"></div></div>`;
  const rg=(k,l,a,z,s)=>`<div class="row" style="padding:10px 16px;cursor:default"><span style="width:118px;font-size:15px">${l}</span><input type="range" data-rg="${k}" min="${a}" max="${z}" step="${s}" value="${CFG[k]}" style="flex:1"><span id="v_${k}" style="width:36px;text-align:right;color:#8e8e93">${CFG[k]}</span></div>`;
@@ -637,7 +627,8 @@ function fhPanel(b){b.style.background='#f2f2f7';
  card('Calls',rg('ring','Ringtone volume',0,1,.1)+sw('voice','Voice answers')+rg('rate','Voice speed',.6,1.6,.1)+rg('pitch','Voice pitch',.5,1.8,.1)+rg('ans','Answers after (s)',2,15,1)+sw('vib','Vibration'))+
  card('WhatsApp',sw('wasnd','Notification sound'))+
  card('Instagram',sw('ig','Random likes, DMs & follows')+sw('igsnd','Notification sound'))+
- card('Trigger now (arrives in 5 s)',`<div style="padding:12px 16px;display:flex;flex-direction:column;gap:10px"><select id="tc" style="padding:9px;font-size:16px;border:1px solid #ddd;border-radius:8px;background:#fff">${CT.map(c=>`<option value="${c.id}">${c.n||'Unknown number'}</option>`).join('')}</select><input id="tx" placeholder="Message text (empty = random)" style="border:1px solid #ddd;border-radius:8px;padding:9px;font-size:16px;user-select:text"><div style="display:flex;gap:10px"><button class="pill" id="tm" style="background:#25d366;color:#fff;flex:1">WhatsApp</button><button class="pill" id="tcall" style="background:#007aff;color:#fff;flex:1">Incoming call</button></div><button class="pill" id="tig" style="background:linear-gradient(45deg,#f09433,#dc2743,#bc1888);color:#fff">Instagram (random activity)</button><button class="pill" id="tr" style="background:#eee">Reset chats & recents</button></div>`)+`</div>`;
+ card('Gmail',sw('gm','Random emails')+sw('gmsnd','Notification sound'))+
+ card('Trigger now (arrives in 5 s)',`<div style="padding:12px 16px;display:flex;flex-direction:column;gap:10px"><select id="tc" style="padding:9px;font-size:16px;border:1px solid #ddd;border-radius:8px;background:#fff">${CT.map(c=>`<option value="${c.id}">${c.n||'Unknown number'}</option>`).join('')}</select><input id="tx" placeholder="Message text (empty = random)" style="border:1px solid #ddd;border-radius:8px;padding:9px;font-size:16px;user-select:text"><div style="display:flex;gap:10px"><button class="pill" id="tm" style="background:#25d366;color:#fff;flex:1">WhatsApp</button><button class="pill" id="tcall" style="background:#007aff;color:#fff;flex:1">Incoming call</button></div><button class="pill" id="tig" style="background:linear-gradient(45deg,#f09433,#dc2743,#bc1888);color:#fff">Instagram (random activity)</button><div style="display:flex;gap:8px"><button class="pill" id="tgn" style="flex:1;background:#ea4335;color:#fff">Newsletter</button><button class="pill" id="tgr" style="flex:1;background:#34a853;color:#fff">Receipt</button><button class="pill" id="tgw" style="flex:1;background:#4285f4;color:#fff">Work</button></div><button class="pill" id="tr" style="background:#eee">Reset chats & recents</button></div>`)+`</div>`;
  const q=s=>b.querySelector(s);q('#bk').onclick=()=>{b.innerHTML='';APPS.settings(b)};
  b.querySelectorAll('[data-sw]').forEach(e=>e.onclick=()=>{e.classList.toggle('on');CFG[e.dataset.sw]=e.classList.contains('on');sv();applyUI();fit();autoLoop()});
  b.querySelectorAll('[data-rg]').forEach(e=>e.oninput=()=>{CFG[e.dataset.rg]=+e.value;q('#v_'+e.dataset.rg).textContent=e.value;sv();autoLoop()});
@@ -646,7 +637,8 @@ function fhPanel(b){b.style.background='#f2f2f7';
  q('#tm').onclick=()=>{const id=q('#tc').value,x=q('#tx').value.trim();setTimeout(()=>fakeMsg(id,x),5000)};
  q('#tcall').onclick=()=>{const id=q('#tc').value;setTimeout(()=>fakeCall(id),5000)};
  q('#tig').onclick=()=>setTimeout(()=>igFake(),5000);
- q('#tr').onclick=()=>{localStorage.removeItem('fhch');localStorage.removeItem('fhrec');localStorage.removeItem('fhnt');localStorage.removeItem('fhig');localStorage.removeItem('sms');location.reload()}}
+ [['n','news'],['r','receipt'],['w','work']].forEach(([k,v])=>q('#tg'+k).onclick=()=>setTimeout(()=>gmFake(v),5000));
+ q('#tr').onclick=()=>{localStorage.removeItem('fhch');localStorage.removeItem('fhrec');localStorage.removeItem('fhnt');localStorage.removeItem('fhig');localStorage.removeItem('fhgm');localStorage.removeItem('sms');location.reload()}}
 const _set=APPS.settings;APPS.settings=(b)=>{_set(b);const sc=b.querySelector('[style*="overflow:auto"]');if(sc){sc.insertAdjacentHTML('afterbegin',`<div id="fhrow" style="margin:0 16px 22px;background:#fff;border-radius:12px;padding:10px 16px;display:flex;gap:12px;align-items:center;cursor:pointer">${ico('#34c759','<svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><path d="'+PH+'"/></svg>')}<span style="flex:1;font-size:17px">Fhone Simulator</span>${svgI.chev}</div>`);sc.querySelector('#fhrow').onclick=()=>fhPanel(b)}};
 
 /* ---------- Help app ---------- */
@@ -723,7 +715,7 @@ function openQP(){
   <div class="lb">Arrives in</div><div class="chips">${QD.map(([v,l])=>`<div class="chip ${CFG.qd===v?'on':''}" data-d="${v}">${l}</div>`).join('')}</div>
   <div class="lb">From</div><div class="cts">${tile('','Random','#8e8e93','🎲')}${list.map(c=>tile(c.id,c.n,c.c,esc(c.n[0]))).join('')}</div>
   <input id="qt" placeholder="Message text (empty = random)" style="width:100%;margin-top:14px;border:1px solid #d1d1d6;border-radius:10px;padding:10px;font-size:16px;user-select:text;background:#fff">
-  <div style="display:flex;gap:10px;margin-top:12px"><button class="pill" id="qc" style="flex:1;background:#34c759;color:#fff;padding:13px;font-size:17px">Call</button><button class="pill" id="qm" style="flex:1;background:#25d366;color:#fff;padding:13px;font-size:17px">WhatsApp</button><button class="pill" id="qs" style="flex:1;background:#007aff;color:#fff;padding:13px;font-size:17px">SMS</button></div><button class="pill" id="qi" style="width:100%;margin-top:10px;background:linear-gradient(45deg,#f09433,#dc2743,#bc1888);color:#fff;padding:13px;font-size:17px">Instagram</button></div>`;
+  <div style="display:flex;gap:10px;margin-top:12px"><button class="pill" id="qc" style="flex:1;background:#34c759;color:#fff;padding:13px;font-size:17px">Call</button><button class="pill" id="qm" style="flex:1;background:#25d366;color:#fff;padding:13px;font-size:17px">WhatsApp</button><button class="pill" id="qs" style="flex:1;background:#007aff;color:#fff;padding:13px;font-size:17px">SMS</button></div><button class="pill" id="qi" style="width:100%;margin-top:10px;background:linear-gradient(45deg,#f09433,#dc2743,#bc1888);color:#fff;padding:13px;font-size:17px">Instagram</button><div style="display:flex;gap:8px;margin-top:10px"><button class="pill" id="qgn" style="flex:1;background:#ea4335;color:#fff;padding:12px;font-size:14px">✉️ Newsletter</button><button class="pill" id="qgr" style="flex:1;background:#34a853;color:#fff;padding:12px;font-size:14px">🧾 Receipt</button><button class="pill" id="qgw" style="flex:1;background:#4285f4;color:#fff;padding:12px;font-size:14px">💼 Work</button></div></div>`;
   qp.classList.add('show');
   qp.onclick=e=>{if(e.target===qp)closeQP()};
   const q=x=>qp.querySelector(x);
@@ -732,6 +724,7 @@ function openQP(){
   qp.querySelectorAll('.ct').forEach(e=>e.onclick=()=>{CFG.qc=e.dataset.id;sv();qp.querySelectorAll('.ct').forEach(c=>c.classList.toggle('on',c===e))});
   const go=k=>{const x=q('#qt').value.trim();closeQP();qfire(k,CFG.qc,x,CFG.qd)};
   q('#qc').onclick=()=>go('call');q('#qm').onclick=()=>go('msg');q('#qs').onclick=()=>go('sms');
+  [['n','news'],['r','receipt'],['w','work']].forEach(([k,v])=>q('#qg'+k).onclick=()=>{closeQP();toast('<span>✉️ Email '+(CFG.qd?'in '+fmtD(CFG.qd):'now')+'</span>',2500);setTimeout(()=>gmFake(v),CFG.qd*1000)});
   q('#qi').onclick=()=>{closeQP();toast('<span>📸 Instagram activity '+(CFG.qd?'in '+fmtD(CFG.qd):'now')+'</span>',2500);setTimeout(()=>igFake(),CFG.qd*1000)};
 }
 function closeQP(){qp.classList.remove('show');qp.innerHTML=''}
@@ -769,7 +762,7 @@ if(!NT){NT=[];let k=1;
 const svN=()=>store.set('fhnt',NT.slice(-60));
 function addNotif(app,title,text,cid){NT.push({id:'n'+Date.now()+Math.random().toString(36).slice(2,5),app,title,text,t:Date.now(),cid});svN();renderNotifs()}
 function prune(){const keep={};NT=NT.slice().reverse().filter(n=>{if(n.app!=='whatsapp')return true;const u=(CH[n.cid]||{u:0}).u;keep[n.cid]=(keep[n.cid]||0)+1;return keep[n.cid]<=u}).reverse()}
-function ntOpened(id){if(id==='messages'||id==='phone'||id==='instagram'){NT=NT.filter(n=>n.app!==id);svN()}}
+function ntOpened(id){if(id==='messages'||id==='phone'||id==='instagram'||id==='gmail'){NT=NT.filter(n=>n.app!==id);svN()}}
 function syncSms(){const c=store.get('sms',SMS0());BADGES.messages=c.reduce((a,x)=>a+(x.u||0),0);buildHome()}
 function openFrom(app){const go=()=>{if(current){closeApp();setTimeout(()=>openApp(app),450)}else openApp(app)};locked?unlock(go):go()}
 function smsIn(from,text){
@@ -814,7 +807,7 @@ function dropNotif(id,dir){
 function openNotif(n){
   NT=NT.filter(x=>x.id!==n.id);svN();
   const wasNC=window.ncOpen;if(wasNC)closeNC(true);
-  if(n.app==='whatsapp')goChat(n.cid);else if(n.app==='instagram')igGo(n.cid);else{if(n.app==='phone')window.PHT='recents';openFrom(n.app==='phone'?'phone':'messages')}
+  if(n.app==='whatsapp')goChat(n.cid);else if(n.app==='instagram')igGo(n.cid);else if(n.app==='gmail')gmGo(n.cid);else{if(n.app==='phone')window.PHT='recents';openFrom(n.app==='phone'?'phone':'messages')}
   renderNotifs();
 }
 /* tap / swipe on cards (works on lock screen and in Notification Center) */
@@ -1201,6 +1194,187 @@ function runIgHash(){
   history.replaceState(null,'',location.pathname+location.search);
 }
 addEventListener('hashchange',runIgHash);runIgHash();
+
+/* ================= GMAIL (fake): live inbox, newsletters, receipts, work emails ================= */
+const gmcss=document.createElement('style');gmcss.textContent=`
+.gm{position:absolute;inset:0;display:flex;flex-direction:column;background:#fff;color:#202124}
+.gmh{flex:none;padding:56px 14px 6px}
+.gmsb{background:#eaf1fb;border-radius:26px;height:48px;display:flex;align-items:center;padding:0 9px 0 16px;gap:12px;color:#5f6368;font-size:16px}
+.gmav{width:30px;height:30px;border-radius:50%;background:#7e57c2;color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px}
+.gmch{flex:none;display:flex;gap:8px;padding:8px 14px;overflow-x:auto;touch-action:pan-x}
+.gmch::-webkit-scrollbar,.gmc::-webkit-scrollbar{display:none}
+.gmchip{flex:none;border:1px solid #dadce0;border-radius:8px;padding:6px 12px;font-size:13px;color:#444746;cursor:pointer;display:flex;gap:6px;align-items:center}
+.gmchip.on{background:#d3e3fd;border-color:#d3e3fd;color:#041e49;font-weight:600}
+.gmchip i{font-style:normal;background:#d93025;color:#fff;border-radius:9px;font-size:11px;padding:1px 6px;font-weight:600}
+.gmc{flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;position:relative}
+.gmr{display:flex;gap:14px;padding:10px 16px;cursor:pointer;background:#f6f8fc}
+.gmr.u{background:#fff}
+.gmr:active{background:#e8eaed}
+.gmcir{width:40px;height:40px;border-radius:50%;color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;flex:none}
+.gmn{font-weight:400;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gmr.u .gmn,.gmr.u .gmsj{font-weight:700}
+.gmtm{font-size:12px;color:#5f6368;flex:none;padding-top:2px}
+.gmr.u .gmtm{color:#202124;font-weight:600}
+.gmsj{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gmpv{font-size:13px;color:#5f6368;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gmnew{animation:gmin .7s cubic-bezier(.2,.8,.2,1)}
+@keyframes gmin{from{opacity:0;transform:translateY(-14px);background:#fde7e5}}
+.gmfab{position:absolute;right:18px;bottom:100px;background:#c2e7ff;border-radius:16px;padding:16px 20px;font-weight:600;box-shadow:0 3px 10px rgba(0,0,0,.2);cursor:pointer;z-index:5}
+.gmt{flex:none;display:flex;justify-content:space-around;padding:8px 0 28px;border-top:.5px solid #dadce0;background:#fff}
+.gmt>div{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:#5f6368;position:relative;width:90px}
+.gmt .on{color:#d93025;font-weight:600}
+.gmt svg{width:24px;height:24px}
+.gmtb{position:absolute;top:-4px;left:calc(50% + 4px);background:#d93025;color:#fff;border-radius:9px;min-width:18px;height:18px;font-size:11px;font-weight:600;display:none;align-items:center;justify-content:center;padding:0 5px}
+.gmdh{flex:none;padding:56px 14px 6px;display:flex;align-items:center;gap:22px}
+.gmdh span{display:flex;cursor:pointer}
+.gmlab{display:inline-block;font-size:11px;background:#e8eaed;border-radius:4px;padding:2px 6px;vertical-align:middle;color:#444746}
+.gmsd{display:flex;gap:12px;align-items:center;margin:18px 0 16px}
+.gmbody{font-size:15px;line-height:1.5;word-break:break-word;white-space:normal}
+.gmact{display:flex;gap:10px;margin-top:26px}
+.gmact div{flex:1;border:1px solid #dadce0;border-radius:20px;padding:11px;text-align:center;font-size:14px;font-weight:600;color:#444746;cursor:pointer}
+.gmcp{position:absolute;inset:0;z-index:20;background:#fff;display:flex;flex-direction:column}
+.gmcp input,.gmcp textarea{border:none;border-bottom:1px solid #e0e0e0;padding:14px 16px;font-size:16px;outline:none;user-select:text;-webkit-user-select:text;font-family:inherit;color:#202124;background:#fff;width:100%}
+.gmcp textarea{flex:1;border:none;resize:none}
+`;document.head.appendChild(gmcss);
+
+/* ----- content pools ----- */
+const gmN=(a,b)=>Math.floor(a+Math.random()*(b-a+1)),gmE=(a,b)=>'€'+(a+Math.random()*(b-a)).toFixed(2),gmOrd=()=>gmN(100,999)+'-'+gmN(1000000,9999999)+'-'+gmN(1000000,9999999);
+const GMUNS='\n\nUnsubscribe · Manage preferences';
+const GMNEWS=[
+ ['The Daily Brief','hello@dailybrief.news','#1a73e8','updates','Your morning briefing: 7 stories worth your time','Markets, tech and one very good long read.','Good morning,\n\nHere is what matters today:\n\n1. Markets open mixed as investors weigh the latest rate signals.\n2. A new wave of AI tools lands in everyday apps.\n3. The long read: why small cities are winning the remote-work race.\n\nThat is it for today. See you tomorrow.'+GMUNS],
+ ['Medium Daily Digest','noreply@medium.com','#242424','updates','Stories picked for you: how to build a calmer morning','Plus: what I learned from 100 days without notifications.','Today\'s highlights, based on your reading:\n\n• How to build a calmer morning (7 min read)\n• What I learned from 100 days without notifications (5 min read)\n• The quiet power of boring habits (4 min read)'+GMUNS],
+ ['Duolingo','hello@duolingo.com','#58cc02','promos','You missed your lesson. Your owl is not happy 🦉','Come back and keep your streak alive.','Hi there,\n\nYour streak is about to end! It only takes 5 minutes to keep it going.\n\nPractice now and keep your owl smiling.'+GMUNS],
+ ['Airbnb','automated@airbnb.com','#ff5a5f','promos','Weekend getaways under €120','Cozy cabins, city lofts and beach houses for the next few weekends.','Looking for a quick escape?\n\nWe picked stays near you with great reviews and prices under €120 a night. Free cancellation on many of them.'+GMUNS],
+ ['Spotify','no-reply@spotify.com','#1db954','promos','Your Discover Weekly is ready','30 new songs picked just for you.','Your weekly mixtape is here.\n\nThis week: indie pop, a bit of jazz and two songs you will probably play on repeat.'+GMUNS],
+ ['Notion','team@makenotion.com','#333333','promos','What\'s new in Notion: templates, AI and more','Three updates that will save you an hour a week.','This month we shipped:\n\n• New template gallery\n• Faster search across workspaces\n• Better mobile editing'+GMUNS],
+ ['Product Hunt','hello@producthunt.com','#da552f','updates','Today\'s top launches 🚀','5 products you should check out.','Today\'s top products:\n\n1. A calendar that plans your week for you\n2. A tiny app that blocks doomscrolling\n3. An email client with an actual sense of humor'+GMUNS],
+ ['Zara','newsletter@zara.com','#222222','promos','Winter sale: up to 50% off','Coats, knitwear and more. Online now.','The winter sale has started.\n\nUp to 50% off selected styles, online and in stores.'+GMUNS],
+ ['Netflix','info@mailer.netflix.com','#e50914','promos','New this week: 5 titles you might like','Top picks based on what you watched.','New on Netflix this week:\n\n• A gripping thriller series\n• A feel-good comedy special\n• A documentary everyone is talking about'+GMUNS],
+ ['Lenny\'s Newsletter','lenny@substack.com','#ff6719','updates','How the best teams run their weekly planning','A simple template you can steal.','This week I talked to product leaders about how they plan their weeks. The common thread: fewer priorities, written down, reviewed on Monday.'+GMUNS]];
+const GMREC=[
+ ()=>{const f=gmN(6,22)+Math.random(),t=f+1.2;return{name:'Uber',addr:'uber.receipts@uber.com',color:'#111111',cat:'updates',subj:'Your trip with Uber',prev:'Total €'+t.toFixed(2)+' · Thanks for riding',body:'Thanks for riding with Uber.\n\nTrip fare — €'+f.toFixed(2)+'\nBooking fee — €1.20\n─────────────\nTotal — €'+t.toFixed(2)+'\n\nPaid with Visa ••'+gmN(1000,9999)}},
+ ()=>{const a=rnd([['iCloud+ 200 GB','€2.99'],['Apple Music','€10.99'],['Apple TV+','€9.99']]);return{name:'Apple',addr:'no_reply@email.apple.com',color:'#555555',cat:'updates',subj:'Your receipt from Apple',prev:a[0]+' · '+a[1],body:'Receipt\n\n'+a[0]+' (monthly) — '+a[1]+'\n\nBilled to Visa ••'+gmN(1000,9999)+'\nOrder ID: M'+gmN(10000000,99999999)}},
+ ()=>{const it=rnd([['USB-C cable, 2 m','€9.99'],['Wireless mouse','€24.90'],['Phone case','€12.49'],['Paperback: Atomic Habits','€11.95'],['Desk lamp','€34.99']]);return{name:'Amazon.es',addr:'auto-confirm@amazon.es',color:'#ff9900',cat:'updates',subj:'Order confirmed: '+it[0],prev:'Arriving '+rnd(['tomorrow','Thursday','Friday','in 2 days'])+' · '+it[1],body:'Hello,\n\nThank you for your order.\n\n'+it[0]+' — '+it[1]+'\n\nOrder #'+gmOrd()+'\nDelivery: '+rnd(['Tomorrow','Thursday','Friday'])+'\n\nYou can track your package in your account.'}},
+ ()=>{const r=rnd(['Burger Lab','Sushi Go','Pizzeria Napoli','Green Bowl','Taco Loco']),t=gmE(11,32);return{name:'Glovo',addr:'receipts@glovoapp.com',color:'#ffc244',cat:'updates',subj:'Your order from '+r,prev:'Total '+t+' · Delivered',body:'Thanks for ordering with Glovo.\n\nRestaurant: '+r+'\nDelivery fee: €1.49\nTotal: '+t+'\n\nEnjoy your meal!'}},
+ ()=>({name:'Netflix',addr:'info@account.netflix.com',color:'#e50914',cat:'updates',subj:'Payment received',prev:'We received your payment of €12.99',body:'Hi,\n\nWe have received your monthly payment of €12.99.\n\nNext billing date: '+new Date(Date.now()+30*864e5).toLocaleDateString('en-US',{month:'long',day:'numeric'})+'.'}),
+ ()=>{const t=gmE(38,95);return{name:'Iberdrola',addr:'facturas@iberdrola.es',color:'#6ab023',cat:'updates',subj:'Your electricity bill is available',prev:'Amount due '+t,body:'Dear customer,\n\nYour latest bill is now available.\n\nAmount due: '+t+'\nPayment: direct debit in 5 days\n\nThank you for choosing us.'}},
+ ()=>{const t=gmE(8,60),w=rnd(['Marta R.','Dani G.','Pablo L.']);return{name:'PayPal',addr:'service@paypal.es',color:'#003087',cat:'updates',subj:'You sent a payment of '+t+' to '+w,prev:'Transaction ID '+gmN(10,99)+'X'+gmN(1000,9999)+'Z',body:'You sent '+t+' to '+w+'.\n\nIt may take a moment to arrive.\n\nTransaction ID: '+gmN(10,99)+'X'+gmN(1000,9999)+'Z'}},
+ ()=>{const t=gmE(60,190);return{name:'Booking.com',addr:'customer.service@booking.com',color:'#003580',cat:'updates',subj:'Your reservation is confirmed',prev:rnd(['Valencia','Sevilla','Lisbon','Porto'])+' · total '+t,body:'Great news, your booking is confirmed.\n\nTotal price: '+t+'\nFree cancellation until 48 hours before check-in.\n\nWe wish you a lovely stay.'}}];
+const GMWORK=[
+ ['Anna Ruiz','anna.ruiz@company.com','#e91e63','Quick question about the Q4 report','Do you have the final numbers for slide 6?','Hi,\n\nQuick question about the Q4 report: do you have the final numbers for slide 6? I want to send it to Marcos before lunch.\n\nThanks!\nAnna'],
+ ['Marcos Díaz','marcos.diaz@company.com','#3949ab','1:1 moved to Thursday','Same time, same room. Let me know if that works.','Hi,\n\nI need to move our 1:1 to Thursday at 11:00. Same room. Let me know if that works for you.\n\nMarcos'],
+ ['Google Calendar','calendar-notification@google.com','#4285f4','Invitation: Sprint planning @ Tue 10:00','Joining info and agenda attached.','Sprint planning\nTuesday, 10:00 – 11:00\n\nOrganizer: Marcos Díaz\nGuests: Anna Ruiz, Elena Torres, you\n\nYes · No · Maybe'],
+ ['Jira','jira@company.atlassian.net','#0052cc','[PROJ-482] Checkout fails on Safari','Marcos assigned this issue to you.','Marcos Díaz assigned PROJ-482 to you.\n\nSummary: Checkout fails on Safari 17\nPriority: High\n\nSteps to reproduce: add any item to the cart and press Pay.'],
+ ['Elena Torres','elena.torres@clientco.com','#00897b','Contract draft attached','Please have a look and tell me what you think.','Hello,\n\nPlease find the contract draft attached. Could you review it and send your comments by Friday?\n\nKind regards,\nElena'],
+ ['HR Team','hr@company.com','#8e24aa','Reminder: complete your annual training','Due this Friday. It takes about 20 minutes.','Hello,\n\nA friendly reminder to complete your annual compliance training by Friday. It takes about 20 minutes.\n\nThank you,\nHR Team'],
+ ['Anna Ruiz','anna.ruiz@company.com','#e91e63','Lunch?','There is a new place around the corner.','Hey,\n\nLunch today? There is a new place around the corner. I am free from 13:30.\n\nAnna'],
+ ['Slack','notifications@slack.com','#4a154b','You have 6 unread messages in #general','Catch up on what you missed.','You have unread messages in #general and #design.\n\n"Can someone check the staging build?"\n"Deploy is green ✅"']];
+function gmGen(kind){
+  if(kind==='news'){const n=rnd(GMNEWS);return{name:n[0],addr:n[1],color:n[2],cat:n[3],subj:n[4],prev:n[5],body:n[6]}}
+  if(kind==='receipt')return rnd(GMREC)();
+  const w=rnd(GMWORK);return{name:w[0],addr:w[1],color:w[2],cat:'primary',subj:w[3],prev:w[4],body:w[5]}
+}
+const gmT=t=>{const d=new Date(t),n=new Date(),y=new Date(n-864e5);return d.toDateString()===n.toDateString()?pad(d.getHours())+':'+pad(d.getMinutes()):d.toDateString()===y.toDateString()?'Yesterday':d.toLocaleDateString('en-US',{month:'short',day:'numeric'})};
+let GM=(store.get('fhgm',null)||{}).mails||null;const gmFirst=!GM;
+const gmSave=()=>store.set('fhgm',{mails:GM.slice(0,80)});
+if(!GM){
+  const n=Date.now(),mk=(g,min,u)=>Object.assign({id:'m'+min+Math.random().toString(36).slice(2,6),t:n-min*60000,u:u?1:0,star:0,arch:0},g);
+  GM=[
+   mk({name:'Google',addr:'no-reply@accounts.google.com',color:'#4285f4',cat:'updates',subj:'Security alert',prev:'New sign-in on your account',body:'A new sign-in was detected on your Google Account.\n\nIf this was you, you do not need to do anything. If not, please secure your account.'},20,1),
+   mk({name:'LinkedIn',addr:'notifications@linkedin.com',color:'#0a66c2',cat:'promos',subj:'You appeared in 12 searches',prev:'See who is viewing your profile',body:'You appeared in 12 searches this week.\n\nSee who is viewing your profile.'},95,1),
+   mk({name:'Amazon',addr:'shipment-tracking@amazon.es',color:'#ff9900',cat:'updates',subj:'Your order has shipped',prev:'Arriving Tuesday',body:'Your package is on its way and should arrive on Tuesday.'},60*20,1),
+   mk({name:'Anna Ruiz',addr:'anna.ruiz@company.com',color:'#e91e63',cat:'primary',subj:'Re: Meeting tomorrow',prev:'Sounds good, see you at 10!',body:'Sounds good, see you at 10!\n\nAnna'},60*22,0),
+   mk({name:'Netflix',addr:'info@mailer.netflix.com',color:'#e50914',cat:'promos',subj:'New this week',prev:'Watch the top picks for you',body:'New this week on Netflix: top picks for you.'},60*48,0),
+   mk({name:'Bank',addr:'statements@bank.example',color:'#34a853',cat:'updates',subj:'Your monthly statement',prev:'Your statement is ready',body:'Your monthly statement is ready to view in the app.'},60*24*5,0),
+   mk({name:'Spotify',addr:'no-reply@spotify.com',color:'#1db954',cat:'promos',subj:'Your Wrapped is here',prev:'Relive your year in music',body:'Your Wrapped is here. Relive your year in music.'},60*24*8,0)];
+  const ks=['news','receipt','work','news','receipt','work','news','work','receipt'];
+  ks.forEach((k,i)=>GM.push(mk(gmGen(k),30+i*190+gmN(0,60),1)));
+  GM.sort((a,b)=>b.t-a.t);
+}
+const gmUnread=()=>GM.filter(m=>m.u&&!m.arch).length;
+function gmSync(){BADGES.gmail=gmUnread();buildHome();gmSave()}
+gmSync();
+if(gmFirst){GM.filter(m=>m.u).slice(0,2).forEach((m,i)=>NT.push({id:'gm'+i,app:'gmail',title:m.name,text:m.subj+' — '+m.prev,t:m.t,cid:'mail:'+m.id}));NT.sort((a,b)=>a.t-b.t);svN();renderNotifs()}
+
+let GMR=null,GMGO=null,GMPEND=null;
+function gmIn(g){
+  const m=Object.assign({id:'m'+Date.now()+Math.random().toString(36).slice(2,5),t:Date.now(),u:1,star:0,arch:0,anim:1},g);
+  GM.unshift(m);gmSync();
+  const inApp=current==='gmail'&&!locked;
+  if(!inApp){if(CFG.gmsnd)ding();vib(120);addNotif('gmail',m.name,m.subj+' — '+m.prev,'mail:'+m.id);if(!locked)banner(ICONS.gmail(),m.name,m.subj,()=>gmGo('mail:'+m.id))}
+  GMR&&GMR();
+}
+const gmFake=k=>gmIn(gmGen(k||rnd(['news','news','receipt','receipt','work','work'])));
+function gmGo(cid){
+  const P=cid&&cid.indexOf('mail:')===0?{id:cid.slice(5)}:{};
+  if(current==='gmail'&&GMGO){GMGO(P);return}
+  GMPEND=P;openFrom('gmail');
+}
+
+APPS.gmail=(b)=>{
+  let view=GMPEND&&GMPEND.id&&GM.find(m=>m.id===GMPEND.id)?GMPEND.id:null,filt='all';GMPEND=null;
+  b.style.background='#fff';b.style.overflow='hidden';
+  const I=s=>b.querySelector(s);
+  cleanup=()=>{GMR=null;GMGO=null;b.style.overflow='';b.style.background=''};
+  GMGO=P=>{view=P.id&&GM.find(m=>m.id===P.id)?P.id:null;render()};
+  const ic=(p,w)=>`<svg width="${w||24}" height="${w||24}" viewBox="0 0 24 24" fill="none" stroke="#444746" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+  const IC={back:ic('<path d="M15 4 7 12l8 8"/>',26),arch:ic('<path d="M3 4h18v4H3zM5 8v12h14V8M10 12h4"/>'),del:ic('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>'),mail:ic('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>'),star:on=>`<svg width="24" height="24" viewBox="0 0 24 24" fill="${on?'#f4b400':'none'}" stroke="${on?'#f4b400':'#5f6368'}" stroke-width="1.8" stroke-linejoin="round"><path d="m12 3 2.700 5.600 6.100.8-4.500 4.200 1.100 6L12 16.700 6.600 19.600l1.100-6L3.200 9.400l6.100-.8z"/></svg>`};
+  const CATS=[['all','All inbox'],['primary','Primary'],['promos','Promotions'],['updates','Updates']];
+  const inbox=()=>GM.filter(m=>!m.arch);
+  function render(){view?detail():list()}
+  function tabBadge(){const e=I('#gmtb');if(!e)return;const n=gmUnread();e.textContent=n>99?'99+':n;e.style.display=n?'flex':'none'}
+  GMR=()=>{if(!view){drawChips();drawList()}tabBadge()};
+  function list(){
+    b.innerHTML=`<div class="gm"><div class="gmh"><div class="gmsb"><span style="font-size:20px">☰</span><span style="flex:1">Search in mail</span><div class="gmav">G</div></div></div><div class="gmch" id="gmch"></div><div class="gmc" id="gml"></div><div class="gmfab" id="gmfab">✎ Compose</div><div class="gmt"><div class="on">${ic('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>').replace('#444746','#d93025')}Mail<b class="gmtb" id="gmtb"></b></div><div>${ic('<rect x="2" y="6" width="14" height="12" rx="3"/><path d="m16 10 6-3v10l-6-3z"/>')}Meet</div></div></div>`;
+    I('#gmfab').onclick=compose;drawChips();drawList();tabBadge();
+  }
+  function drawChips(){
+    const el=I('#gmch');if(!el)return;
+    el.innerHTML=CATS.map(([k,l])=>{const n=inbox().filter(m=>m.u&&(k==='all'||m.cat===k)).length;return `<div class="gmchip ${filt===k?'on':''}" data-f="${k}">${l}${n?`<i>${n}</i>`:''}</div>`}).join('');
+    el.querySelectorAll('[data-f]').forEach(e=>e.onclick=()=>{filt=e.dataset.f;drawChips();drawList()});
+  }
+  function drawList(){
+    const l=I('#gml');if(!l)return;
+    const L=inbox().filter(m=>filt==='all'||m.cat===filt);
+    l.innerHTML=L.length?L.map(m=>{const h=`<div class="gmr ${m.u?'u':''} ${m.anim?'gmnew':''}" data-id="${m.id}"><div class="gmcir" style="background:${m.color}">${esc(m.name[0])}</div><div style="flex:1;min-width:0"><div style="display:flex;justify-content:space-between;gap:8px"><span class="gmn">${esc(m.name)}</span><span class="gmtm">${gmT(m.t)}</span></div><div class="gmsj">${esc(m.subj)}</div><div class="gmpv">${esc(m.prev)}</div></div></div>`;delete m.anim;return h}).join(''):'<div style="text-align:center;color:#5f6368;padding:60px 20px">Nothing in this tab</div>';
+    l.querySelectorAll('.gmr').forEach(e=>e.onclick=()=>{view=e.dataset.id;render()});
+  }
+  function detail(){
+    const m=GM.find(x=>x.id===view);if(!m){view=null;return list()}
+    if(m.u){m.u=0;gmSync()}
+    const back=()=>{view=null;render()};
+    b.innerHTML=`<div class="gm"><div class="gmdh"><span id="gmbk">${IC.back}</span><span style="flex:1"></span><span id="gmar">${IC.arch}</span><span id="gmde">${IC.del}</span><span id="gmun">${IC.mail}</span></div><div class="gmc" style="padding:6px 18px 30px"><div style="font-size:22px;line-height:1.3">${esc(m.subj)} <span class="gmlab">Inbox</span></div><div class="gmsd"><div class="gmcir" style="background:${m.color}">${esc(m.name[0])}</div><div style="flex:1;min-width:0"><div style="font-weight:600;font-size:15px">${esc(m.name)} <span style="font-weight:400;color:#5f6368;font-size:12px">${gmT(m.t)}</span></div><div style="font-size:13px;color:#5f6368;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">to me · ${esc(m.addr)}</div></div><span id="gmst" style="cursor:pointer;display:flex">${IC.star(m.star)}</span></div><div class="gmbody">${esc(m.body).replace(/\n/g,'<br>')}</div><div class="gmact"><div id="gmrp">↩ Reply</div><div id="gmfw">↪ Forward</div></div></div></div>`;
+    I('#gmbk').onclick=back;
+    I('#gmst').onclick=()=>{m.star=m.star?0:1;I('#gmst').innerHTML=IC.star(m.star);gmSave()};
+    I('#gmar').onclick=()=>{m.arch=1;gmSync();toast('<span>Conversation archived</span>',1800);back()};
+    I('#gmde').onclick=()=>{GM=GM.filter(x=>x.id!==m.id);gmSync();toast('<span>Conversation moved to Trash</span>',1800);back()};
+    I('#gmun').onclick=()=>{m.u=1;gmSync();back()};
+    I('#gmrp').onclick=()=>compose('Re: '+m.subj.replace(/^Re: /,''),m.addr);
+    I('#gmfw').onclick=()=>compose('Fwd: '+m.subj,'');
+  }
+  function compose(subj,to){
+    const o=document.createElement('div');o.className='gmcp';
+    o.innerHTML=`<div style="padding:56px 16px 10px;display:flex;align-items:center;gap:16px;border-bottom:1px solid #e0e0e0"><span id="gcx" style="font-size:26px;cursor:pointer;line-height:1">×</span><b style="flex:1;font-size:19px;font-weight:500">Compose</b><span id="gcs" style="color:#1a73e8;font-weight:700;font-size:16px;cursor:pointer">Send</span></div><input id="gct" placeholder="To" value="${typeof to==='string'?esc(to):''}"><input id="gcj" placeholder="Subject" value="${typeof subj==='string'?esc(subj):''}"><textarea id="gcb" placeholder="Compose email"></textarea>`;
+    I('.gm').appendChild(o);
+    o.querySelector('#gcx').onclick=()=>o.remove();
+    o.querySelector('#gcs').onclick=()=>{o.remove();toast('<span>✉️ Message sent</span>',1800)};
+  }
+  render();
+};
+
+/* shortcut key "E" and link command #mail=news|receipt|work&in=5 */
+addEventListener('keydown',e=>{
+  if(e.target.closest&&e.target.closest('input,textarea,select'))return;
+  if(e.metaKey||e.ctrlKey||e.altKey||e.key.toLowerCase()!=='e')return;
+  toast('<span>✉️ New email in '+fmtD(CFG.qd)+'</span>',2000);setTimeout(()=>gmFake(),CFG.qd*1000);
+});
+function runGmHash(){
+  const h=location.hash.slice(1);if(!/(^|&)mail=/.test(h))return;
+  const p=new URLSearchParams(h),k=p.get('mail'),m=/^(\d+(?:\.\d+)?)([sm]?)$/.exec(p.get('in')||'5'),sec=m?(+m[1])*(m[2]==='m'?60:1):5;
+  setTimeout(()=>gmFake(['news','receipt','work'].includes(k)?k:undefined),sec*1000);
+  history.replaceState(null,'',location.pathname+location.search);
+}
+addEventListener('hashchange',runGmHash);runGmHash();
 
 /* ---------- boot ---------- */
 tick();
