@@ -203,13 +203,14 @@ const ICONS={
  phone:()=>`<div style="background:linear-gradient(#65e07a,#0cb82a);width:100%;height:100%;display:flex;align-items:center;justify-content:center"><svg width="36" height="36" viewBox="0 0 24 24" fill="#fff"><path d="M6.600 10.800a15 15 0 0 0 6.600 6.600l2.200-2.200a1 1 0 0 1 1-.25c1.100.37 2.300.57 3.600.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.500a1 1 0 0 1 1 1c0 1.300.2 2.500.57 3.600a1 1 0 0 1-.25 1z"/></svg></div>`,
  safari:()=>`<div style="background:#fff;width:100%;height:100%;display:flex;align-items:center;justify-content:center"><svg width="56" height="56" viewBox="0 0 56 56"><circle cx="28" cy="28" r="25" fill="url(#sg)" stroke="#d6d6da" stroke-width="1"/><defs><linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3ec6ff"/><stop offset="1" stop-color="#0a64f0"/></linearGradient></defs>${[...Array(12)].map((_,i)=>`<line x1="28" y1="4.500" x2="28" y2="${i%3?7:9}" stroke="#fff" stroke-width="1" transform="rotate(${i*30} 28 28)"/>`).join('')}<path d="M40 16 31.500 31.500 16 40l8.500-15.500z" fill="#fff"/><path d="M40 16 31.500 31.500 24.500 24.500z" fill="#ff3b30"/></svg></div>`,
  clock:()=>clockFace(),
- camera:()=>`<div style="background:linear-gradient(#cfcfd4,#8b8b91);width:100%;height:100%;display:flex;align-items:center;justify-content:center"><svg width="42" height="42" viewBox="0 0 24 24"><path d="M9 3 7.200 5H4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3.200L15 3z" fill="#2c2c30"/><circle cx="12" cy="12.500" r="5" fill="#4a4a50"/><circle cx="12" cy="12.500" r="3.300" fill="#111"/><circle cx="12" cy="12.500" r="1.400" fill="#2a3a6a"/><circle cx="18.500" cy="8" r=".9" fill="#ffd60a"/></svg></div>`
+ camera:()=>`<div style="background:linear-gradient(#cfcfd4,#8b8b91);width:100%;height:100%;display:flex;align-items:center;justify-content:center"><svg width="42" height="42" viewBox="0 0 24 24"><path d="M9 3 7.200 5H4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3.200L15 3z" fill="#2c2c30"/><circle cx="12" cy="12.500" r="5" fill="#4a4a50"/><circle cx="12" cy="12.500" r="3.300" fill="#111"/><circle cx="12" cy="12.500" r="1.400" fill="#2a3a6a"/><circle cx="18.500" cy="8" r=".9" fill="#ffd60a"/></svg></div>`,
+ instagram:()=>`<div style="background:radial-gradient(circle at 30% 107%,#fdf497 0%,#fdf497 5%,#fd5949 45%,#d6249f 60%,#285AEB 90%);width:100%;height:100%;display:flex;align-items:center;justify-content:center"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5.5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.2" cy="6.8" r="1.1" fill="#fff" stroke="none"/></svg></div>`
 };
-const NAMES={calendar:'Calendar',photos:'Photos',notes:'Notes',settings:'Settings',messages:'Messages',maps:'Maps',appstore:'App Store',gmail:'Gmail',whatsapp:'WhatsApp',messenger:'Messenger',help:'Help',phone:'Phone',safari:'Safari',clock:'Clock',camera:'Camera'};
+const NAMES={calendar:'Calendar',photos:'Photos',notes:'Notes',settings:'Settings',messages:'Messages',maps:'Maps',appstore:'App Store',gmail:'Gmail',whatsapp:'WhatsApp',messenger:'Messenger',instagram:'Instagram',help:'Help',phone:'Phone',safari:'Safari',clock:'Clock',camera:'Camera'};
 const BADGES={messages:3,gmail:12,whatsapp:5,messenger:2};
 function appHTML(id,label=true){return `<div class="app" data-app="${id}"><div class="appw"><div class="ic">${ICONS[id]()}</div>${BADGES[id]?`<div class="badge">${BADGES[id]}</div>`:''}</div>${label?`<span>${NAMES[id]}</span>`:''}</div>`}
 function buildHome(){
-  $('#grid').innerHTML=['calendar','photos','notes','settings','messages','maps','appstore','gmail','whatsapp','messenger','help'].map(a=>appHTML(a)).join('');
+  $('#grid').innerHTML=['calendar','photos','notes','settings','messages','maps','appstore','gmail','whatsapp','messenger','instagram','help'].map(a=>appHTML(a)).join('');
   $('#dock').innerHTML=['phone','safari','clock','camera'].map(a=>appHTML(a,false)).join('');
   document.querySelectorAll('.app').forEach(a=>a.onclick=()=>openApp(a.dataset.app));
 }
@@ -541,7 +542,7 @@ APPS.generic=(b,id)=>{b.innerHTML=`<div style="margin:auto;text-align:center;col
 /* ================= FHONE DAILY LIFE: calls, WhatsApp, simulator settings ================= */
 const st_=document.createElement('style');st_.textContent=`#fcall{position:absolute;inset:0;z-index:85;display:none;flex-direction:column;align-items:center;padding-top:110px;color:#fff;background:linear-gradient(#4a5568,#1a202c)}#nb{position:absolute;top:max(52px,calc(var(--sat,0px) - 6px));left:10px;right:10px;z-index:210;background:rgba(235,235,240,.96);color:#000;border-radius:24px;padding:12px;display:flex;gap:10px;align-items:center;transform:translateY(-34px) scale(.35);opacity:0;transform-origin:50% 0;pointer-events:none;transition:transform .45s cubic-bezier(.2,.9,.3,1.15),opacity .25s;box-shadow:0 6px 24px rgba(0,0,0,.3);cursor:pointer}#nb.show{transform:none;opacity:1;pointer-events:auto}.cg{color:#fff;font-size:12px;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer}.cg i{font-style:normal;width:66px;height:66px;border-radius:50%;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;font-size:24px}.cg.on i{background:#fff;color:#000}`;document.head.appendChild(st_);
 const rnd=a=>a[Math.floor(Math.random()*a.length)],hm=()=>{const d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())};
-const CFG=Object.assign({auto:false,every:2,mix:60,ring:.6,voice:true,rate:1,pitch:1,ans:5,vib:true,wasnd:true,mode:'auto',sbfade:true,qd:5,qc:'',fill:false},store.get('fhcfg',{}));
+const CFG=Object.assign({auto:false,every:2,mix:60,ring:.6,voice:true,rate:1,pitch:1,ans:5,vib:true,wasnd:true,mode:'auto',sbfade:true,qd:5,qc:'',fill:false,ig:true,igsnd:true},store.get('fhcfg',{}));
 const sv=()=>store.set('fhcfg',CFG);
 const applyUI=()=>document.documentElement.classList.toggle('nofade',!CFG.sbfade);applyUI();
 let _tc=0,_tt;$('#island').addEventListener('pointerdown',()=>{_tc++;clearTimeout(_tt);_tt=setTimeout(()=>{const n=_tc;_tc=0;if(n===2&&!locked)doLock();else if(n>=3)openQP()},340)});
@@ -624,7 +625,7 @@ APPS.phone=(b)=>{let tab=window.PHT||'keypad',num='';window.PHT=null;BADGES.phon
  render()};
 /* Simulator settings */
 let AT;const fakeCall=id=>startCall(id?byId(id):rnd(CT),'in'),fakeMsg=(id,x)=>{const c=id?byId(id):rnd(CT.filter(c=>c.m.length));msgIn(c.id,x||rnd(c.m.length?c.m:['Hi!']))};
-function autoLoop(){clearTimeout(AT);if(!CFG.auto)return;AT=setTimeout(()=>{if(!CALL){Math.random()*100<CFG.mix?(Math.random()<.25?fakeSms():fakeMsg()):fakeCall()}autoLoop()},CFG.every*60000*(.5+Math.random()))}
+function autoLoop(){clearTimeout(AT);if(!CFG.auto)return;AT=setTimeout(()=>{if(!CALL){if(CFG.ig&&Math.random()<.35)igFake();else Math.random()*100<CFG.mix?(Math.random()<.25?fakeSms():fakeMsg()):fakeCall()}autoLoop()},CFG.every*60000*(.5+Math.random()))}
 function fhPanel(b){b.style.background='#f2f2f7';
  const sw=(k,l)=>`<div class="row" style="padding:10px 16px;cursor:default"><span style="flex:1">${l}</span><div class="sw ${CFG[k]?'on':''}" data-sw="${k}"></div></div>`;
  const rg=(k,l,a,z,s)=>`<div class="row" style="padding:10px 16px;cursor:default"><span style="width:118px;font-size:15px">${l}</span><input type="range" data-rg="${k}" min="${a}" max="${z}" step="${s}" value="${CFG[k]}" style="flex:1"><span id="v_${k}" style="width:36px;text-align:right;color:#8e8e93">${CFG[k]}</span></div>`;
@@ -635,7 +636,8 @@ function fhPanel(b){b.style.background='#f2f2f7';
  card('Life simulation',sw('auto','Random calls & messages')+rg('every','Every (min)',1,10,1)+rg('mix','% messages',0,100,10))+
  card('Calls',rg('ring','Ringtone volume',0,1,.1)+sw('voice','Voice answers')+rg('rate','Voice speed',.6,1.6,.1)+rg('pitch','Voice pitch',.5,1.8,.1)+rg('ans','Answers after (s)',2,15,1)+sw('vib','Vibration'))+
  card('WhatsApp',sw('wasnd','Notification sound'))+
- card('Trigger now (arrives in 5 s)',`<div style="padding:12px 16px;display:flex;flex-direction:column;gap:10px"><select id="tc" style="padding:9px;font-size:16px;border:1px solid #ddd;border-radius:8px;background:#fff">${CT.map(c=>`<option value="${c.id}">${c.n||'Unknown number'}</option>`).join('')}</select><input id="tx" placeholder="Message text (empty = random)" style="border:1px solid #ddd;border-radius:8px;padding:9px;font-size:16px;user-select:text"><div style="display:flex;gap:10px"><button class="pill" id="tm" style="background:#25d366;color:#fff;flex:1">WhatsApp</button><button class="pill" id="tcall" style="background:#007aff;color:#fff;flex:1">Incoming call</button></div><button class="pill" id="tr" style="background:#eee">Reset chats & recents</button></div>`)+`</div>`;
+ card('Instagram',sw('ig','Random likes, DMs & follows')+sw('igsnd','Notification sound'))+
+ card('Trigger now (arrives in 5 s)',`<div style="padding:12px 16px;display:flex;flex-direction:column;gap:10px"><select id="tc" style="padding:9px;font-size:16px;border:1px solid #ddd;border-radius:8px;background:#fff">${CT.map(c=>`<option value="${c.id}">${c.n||'Unknown number'}</option>`).join('')}</select><input id="tx" placeholder="Message text (empty = random)" style="border:1px solid #ddd;border-radius:8px;padding:9px;font-size:16px;user-select:text"><div style="display:flex;gap:10px"><button class="pill" id="tm" style="background:#25d366;color:#fff;flex:1">WhatsApp</button><button class="pill" id="tcall" style="background:#007aff;color:#fff;flex:1">Incoming call</button></div><button class="pill" id="tig" style="background:linear-gradient(45deg,#f09433,#dc2743,#bc1888);color:#fff">Instagram (random activity)</button><button class="pill" id="tr" style="background:#eee">Reset chats & recents</button></div>`)+`</div>`;
  const q=s=>b.querySelector(s);q('#bk').onclick=()=>{b.innerHTML='';APPS.settings(b)};
  b.querySelectorAll('[data-sw]').forEach(e=>e.onclick=()=>{e.classList.toggle('on');CFG[e.dataset.sw]=e.classList.contains('on');sv();applyUI();fit();autoLoop()});
  b.querySelectorAll('[data-rg]').forEach(e=>e.oninput=()=>{CFG[e.dataset.rg]=+e.value;q('#v_'+e.dataset.rg).textContent=e.value;sv();autoLoop()});
@@ -643,7 +645,8 @@ function fhPanel(b){b.style.background='#f2f2f7';
  q('#hlp').onclick=()=>APPS.help(b,'help',()=>{b.innerHTML='';fhPanel(b)});
  q('#tm').onclick=()=>{const id=q('#tc').value,x=q('#tx').value.trim();setTimeout(()=>fakeMsg(id,x),5000)};
  q('#tcall').onclick=()=>{const id=q('#tc').value;setTimeout(()=>fakeCall(id),5000)};
- q('#tr').onclick=()=>{localStorage.removeItem('fhch');localStorage.removeItem('fhrec');localStorage.removeItem('fhnt');localStorage.removeItem('sms');location.reload()}}
+ q('#tig').onclick=()=>setTimeout(()=>igFake(),5000);
+ q('#tr').onclick=()=>{localStorage.removeItem('fhch');localStorage.removeItem('fhrec');localStorage.removeItem('fhnt');localStorage.removeItem('fhig');localStorage.removeItem('sms');location.reload()}}
 const _set=APPS.settings;APPS.settings=(b)=>{_set(b);const sc=b.querySelector('[style*="overflow:auto"]');if(sc){sc.insertAdjacentHTML('afterbegin',`<div id="fhrow" style="margin:0 16px 22px;background:#fff;border-radius:12px;padding:10px 16px;display:flex;gap:12px;align-items:center;cursor:pointer">${ico('#34c759','<svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><path d="'+PH+'"/></svg>')}<span style="flex:1;font-size:17px">Fhone Simulator</span>${svgI.chev}</div>`);sc.querySelector('#fhrow').onclick=()=>fhPanel(b)}};
 
 /* ---------- Help app ---------- */
@@ -720,7 +723,7 @@ function openQP(){
   <div class="lb">Arrives in</div><div class="chips">${QD.map(([v,l])=>`<div class="chip ${CFG.qd===v?'on':''}" data-d="${v}">${l}</div>`).join('')}</div>
   <div class="lb">From</div><div class="cts">${tile('','Random','#8e8e93','🎲')}${list.map(c=>tile(c.id,c.n,c.c,esc(c.n[0]))).join('')}</div>
   <input id="qt" placeholder="Message text (empty = random)" style="width:100%;margin-top:14px;border:1px solid #d1d1d6;border-radius:10px;padding:10px;font-size:16px;user-select:text;background:#fff">
-  <div style="display:flex;gap:10px;margin-top:12px"><button class="pill" id="qc" style="flex:1;background:#34c759;color:#fff;padding:13px;font-size:17px">Call</button><button class="pill" id="qm" style="flex:1;background:#25d366;color:#fff;padding:13px;font-size:17px">WhatsApp</button><button class="pill" id="qs" style="flex:1;background:#007aff;color:#fff;padding:13px;font-size:17px">SMS</button></div></div>`;
+  <div style="display:flex;gap:10px;margin-top:12px"><button class="pill" id="qc" style="flex:1;background:#34c759;color:#fff;padding:13px;font-size:17px">Call</button><button class="pill" id="qm" style="flex:1;background:#25d366;color:#fff;padding:13px;font-size:17px">WhatsApp</button><button class="pill" id="qs" style="flex:1;background:#007aff;color:#fff;padding:13px;font-size:17px">SMS</button></div><button class="pill" id="qi" style="width:100%;margin-top:10px;background:linear-gradient(45deg,#f09433,#dc2743,#bc1888);color:#fff;padding:13px;font-size:17px">Instagram</button></div>`;
   qp.classList.add('show');
   qp.onclick=e=>{if(e.target===qp)closeQP()};
   const q=x=>qp.querySelector(x);
@@ -729,6 +732,7 @@ function openQP(){
   qp.querySelectorAll('.ct').forEach(e=>e.onclick=()=>{CFG.qc=e.dataset.id;sv();qp.querySelectorAll('.ct').forEach(c=>c.classList.toggle('on',c===e))});
   const go=k=>{const x=q('#qt').value.trim();closeQP();qfire(k,CFG.qc,x,CFG.qd)};
   q('#qc').onclick=()=>go('call');q('#qm').onclick=()=>go('msg');q('#qs').onclick=()=>go('sms');
+  q('#qi').onclick=()=>{closeQP();toast('<span>📸 Instagram activity '+(CFG.qd?'in '+fmtD(CFG.qd):'now')+'</span>',2500);setTimeout(()=>igFake(),CFG.qd*1000)};
 }
 function closeQP(){qp.classList.remove('show');qp.innerHTML=''}
 let ksel='';
@@ -765,7 +769,7 @@ if(!NT){NT=[];let k=1;
 const svN=()=>store.set('fhnt',NT.slice(-60));
 function addNotif(app,title,text,cid){NT.push({id:'n'+Date.now()+Math.random().toString(36).slice(2,5),app,title,text,t:Date.now(),cid});svN();renderNotifs()}
 function prune(){const keep={};NT=NT.slice().reverse().filter(n=>{if(n.app!=='whatsapp')return true;const u=(CH[n.cid]||{u:0}).u;keep[n.cid]=(keep[n.cid]||0)+1;return keep[n.cid]<=u}).reverse()}
-function ntOpened(id){if(id==='messages'||id==='phone'){NT=NT.filter(n=>n.app!==id);svN()}}
+function ntOpened(id){if(id==='messages'||id==='phone'||id==='instagram'){NT=NT.filter(n=>n.app!==id);svN()}}
 function syncSms(){const c=store.get('sms',SMS0());BADGES.messages=c.reduce((a,x)=>a+(x.u||0),0);buildHome()}
 function openFrom(app){const go=()=>{if(current){closeApp();setTimeout(()=>openApp(app),450)}else openApp(app)};locked?unlock(go):go()}
 function smsIn(from,text){
@@ -810,7 +814,7 @@ function dropNotif(id,dir){
 function openNotif(n){
   NT=NT.filter(x=>x.id!==n.id);svN();
   const wasNC=window.ncOpen;if(wasNC)closeNC(true);
-  if(n.app==='whatsapp')goChat(n.cid);else{if(n.app==='phone')window.PHT='recents';openFrom(n.app==='phone'?'phone':'messages')}
+  if(n.app==='whatsapp')goChat(n.cid);else if(n.app==='instagram')igGo(n.cid);else{if(n.app==='phone')window.PHT='recents';openFrom(n.app==='phone'?'phone':'messages')}
   renderNotifs();
 }
 /* tap / swipe on cards (works on lock screen and in Notification Center) */
@@ -846,6 +850,357 @@ addEventListener('pointerup',e=>{
 setInterval(()=>{if(locked||window.ncOpen)renderNotifs()},30000);
 renderNotifs();
 autoLoop();
+
+/* ================= INSTAGRAM (fake): feed, stories, DMs, activity, notifications ================= */
+const igcss=document.createElement('style');igcss.textContent=`
+.ig{position:absolute;inset:0;display:flex;flex-direction:column;background:#fff;color:#000}
+.igh{flex:none;padding:56px 16px 8px;display:flex;align-items:center;justify-content:space-between;min-height:96px}
+.iglogo{font-family:"Snell Roundhand","Segoe Script","Brush Script MT","Apple Chancery",cursive;font-size:33px;font-weight:700;letter-spacing:.3px;line-height:1}
+.igc{flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;position:relative}
+.igc::-webkit-scrollbar,.igst::-webkit-scrollbar{display:none}
+.igt{flex:none;display:flex;justify-content:space-around;align-items:center;padding:10px 0 30px;border-top:.5px solid #dbdbdb;background:#fff}
+.igt>div{padding:4px 14px;cursor:pointer;position:relative;display:flex}
+.igdot{position:absolute;top:2px;right:8px;width:8px;height:8px;border-radius:50%;background:#ff3040}
+.igbw{position:relative;cursor:pointer;display:flex}
+.igb{position:absolute;top:-7px;right:-9px;background:#ff3040;color:#fff;font-size:11px;font-weight:600;min-width:18px;height:18px;border-radius:9px;display:none;align-items:center;justify-content:center;padding:0 5px;border:1.5px solid #fff}
+.igav{border-radius:50%;color:#fff;font-weight:600;display:flex;align-items:center;justify-content:center;flex:none}
+.igst{display:flex;gap:12px;padding:10px 12px 12px;overflow-x:auto;touch-action:pan-x;border-bottom:.5px solid #efefef}
+.igs1{display:flex;flex-direction:column;align-items:center;gap:4px;width:68px;flex:none;cursor:pointer;font-size:12px}
+.igs1 span{max-width:68px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.igring{width:68px;height:68px;border-radius:50%;padding:3px;background:linear-gradient(45deg,#feda75,#fa7e1e,#d62976,#962fbf,#4f5bd5);display:flex;align-items:center;justify-content:center}
+.igring.seen{background:#d5d5d8}
+.igring>div{background:#fff;border-radius:50%;padding:2.5px;display:flex}
+.igplus{position:absolute;right:2px;bottom:2px;width:21px;height:21px;border-radius:50%;background:#0095f6;color:#fff;border:2.5px solid #fff;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:600;line-height:1;box-sizing:content-box;width:18px;height:18px}
+.igart{position:relative;overflow:hidden;width:100%}
+.igart i{position:absolute;border-radius:50%}
+.ige{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-shadow:0 8px 30px rgba(0,0,0,.35);line-height:1}
+.igph{display:flex;align-items:center;gap:10px;padding:10px 12px}
+.igpim{position:relative;cursor:pointer}
+.igpop{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;opacity:0}
+.igpop.on{animation:igpop .8s}
+@keyframes igpop{0%{opacity:0;transform:scale(.3)}20%{opacity:1;transform:scale(1.2)}40%{transform:scale(.95)}70%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.1)}}
+.igpa{display:flex;gap:16px;padding:10px 12px 4px;align-items:center}
+.igpa .igl,.igpa .igsv{cursor:pointer;display:flex}
+.igtx{padding:0 12px;font-size:14px;line-height:1.35}
+.igsm{padding:0 12px;font-size:14px;color:#737373;margin-top:3px}
+.igsm.t{font-size:11px;text-transform:uppercase;margin:4px 0 16px;letter-spacing:.2px}
+.igsr{background:#efefef;color:#8e8e93;border-radius:10px;padding:9px 12px;font-size:16px;display:flex;gap:8px;align-items:center;flex:1}
+.iggr{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5px}
+.igar{display:flex;align-items:center;gap:12px;padding:8px 16px}
+.igat{flex:1;font-size:14px;line-height:1.3;min-width:0;word-break:break-word}
+.igat span{color:#8e8e93}
+.igth{width:44px;height:44px;flex:none;overflow:hidden;border-radius:2px}
+.igfb{background:#0095f6;color:#fff;font-size:14px;font-weight:600;padding:7px 16px;border-radius:8px;cursor:pointer;flex:none}
+.igfb.on{background:#efefef;color:#000}
+.igsec{font-weight:700;font-size:16px;padding:14px 16px 6px}
+.igdr{display:flex;align-items:center;gap:12px;padding:9px 16px;cursor:pointer}
+.igdp{font-size:14px;color:#737373;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.igun{width:9px;height:9px;border-radius:50%;background:#0095f6;flex:none}
+.igbub{max-width:74%;padding:10px 14px;border-radius:22px;font-size:15px;line-height:1.3;word-break:break-word}
+.igbub.them{background:#efefef;color:#000;align-self:flex-start}
+.igbub.me{background:#3797f0;color:#fff;align-self:flex-end}
+.igbub.ty{display:flex;gap:4px;padding:14px}
+.igbub.ty i{width:7px;height:7px;border-radius:50%;background:#8e8e93;animation:igty 1s infinite}
+.igbub.ty i:nth-child(2){animation-delay:.15s}.igbub.ty i:nth-child(3){animation-delay:.3s}
+@keyframes igty{50%{opacity:.25;transform:translateY(-3px)}}
+.igin{flex:none;display:flex;gap:10px;align-items:center;padding:8px 12px 30px}
+.igin input{flex:1;border:1px solid #dbdbdb;border-radius:22px;padding:11px 16px;font-size:16px;outline:none;user-select:text;-webkit-user-select:text;background:#fff;color:#000}
+.igin .igsend{color:#0095f6;font-weight:600;font-size:16px;cursor:pointer;opacity:.4}
+.igin .igsend.on{opacity:1}
+.igpr{padding:4px 16px 14px}
+.igstats{display:flex;flex:1;justify-content:space-around;text-align:center;font-size:14px}
+.igstats b{display:block;font-size:17px}
+.igpb2{display:flex;gap:8px;margin-top:12px}
+.igpb2 div{flex:1;background:#efefef;border-radius:8px;padding:8px;text-align:center;font-size:14px;font-weight:600}
+.igo{position:absolute;inset:0;z-index:30;background:#000;color:#fff;overflow:hidden}
+.igo:empty{display:none}
+.igss{position:absolute;left:0;right:0;top:0;height:150px;background:linear-gradient(rgba(0,0,0,.5),transparent);pointer-events:none}
+.igpbar{position:absolute;top:58px;left:10px;right:10px;display:flex;gap:4px;z-index:3}
+.igpbar div{flex:1;height:2.5px;background:rgba(255,255,255,.35);border-radius:2px;overflow:hidden}
+.igpbar i{display:block;height:100%;background:#fff}
+.ighd{position:absolute;top:72px;left:12px;right:12px;display:flex;align-items:center;gap:10px;z-index:3;font-size:14px}
+.ighd span{opacity:.75}
+.igstx{position:absolute;left:24px;right:24px;bottom:190px;text-align:center;z-index:2}
+.igstx span{display:inline-block;background:rgba(255,255,255,.92);color:#000;padding:9px 16px;border-radius:12px;font-size:20px;font-weight:600}
+.igtap{position:absolute;top:120px;bottom:120px;z-index:2}
+.igsr2{position:absolute;left:14px;right:14px;bottom:34px;display:flex;gap:14px;align-items:center;z-index:3}
+.igsr2 input{flex:1;background:transparent;border:1.5px solid rgba(255,255,255,.75);border-radius:24px;padding:12px 16px;color:#fff;font-size:16px;outline:none;user-select:text;-webkit-user-select:text}
+.igsr2 input::placeholder{color:rgba(255,255,255,.85)}
+.igr{position:relative;height:100%;scroll-snap-align:start;overflow:hidden;color:#fff}
+.igrs{position:absolute;inset:auto 0 0 0;height:240px;background:linear-gradient(transparent,rgba(0,0,0,.55))}
+.igrr{position:absolute;right:12px;bottom:40px;display:flex;flex-direction:column;gap:20px;align-items:center;font-size:12px}
+.igrr div{display:flex;flex-direction:column;align-items:center;gap:4px}
+.igrb{position:absolute;left:14px;right:70px;bottom:36px;font-size:14px;line-height:1.35}
+.igrb .igfl{border:1px solid #fff;border-radius:8px;padding:3px 10px;font-size:13px;font-weight:600}
+`;document.head.appendChild(igcss);
+
+const IGME={h:'your.name',n:'You',c:['#0a84ff','#5e5ce6']};
+const IGP=[
+ {h:'alex.rv',n:'Alex',c:['#34b7f1','#5856d6']},{h:'mamarosa',n:'Rosa',c:['#e8896b','#ff2d55']},
+ {h:'laura.sol',n:'Laura',c:['#af52de','#ff2d55']},{h:'sofi.gomez',n:'Sofi',c:['#ff9500','#ff2d55']},
+ {h:'carlos_m',n:'Carlos',c:['#30d158','#0a84ff']},{h:'nico.travels',n:'Nico',c:['#0a84ff','#64d2ff']},
+ {h:'vale.eats',n:'Vale',c:['#ff9f0a','#ff453a']},{h:'dani.fit',n:'Dani',c:['#32d74b','#00c7be']},
+ {h:'marta.arts',n:'Marta',c:['#bf5af2','#5e5ce6']},{h:'pablo.real',n:'Pablo',c:['#ffd60a','#ff9f0a']},
+ {h:'luna.photo',n:'Luna',c:['#ff375f','#bf5af2']},{h:'jorge.surf',n:'Jorge',c:['#64d2ff','#0a84ff']}];
+const igU=h=>h===IGME.h?IGME:(IGP.find(p=>p.h===h)||IGP[0]);
+const igMul=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const igHs=s=>{let h=7;for(const c of String(s))h=Math.imul(h^c.charCodeAt(0),16777619);return Math.abs(h)};
+const IGOWN=[101,202,303,404,505,606,707,808,909];
+const IGT=[
+ {g:['#ff9a5a','#ff5e7e','#4a3a8a'],e:['🌅','🌇','🏖️'],c:['Golden hour never disappoints','Chasing the last light','Sunsets > everything'],t:['sunset','goldenhour','vibes']},
+ {g:['#ffd86b','#ff8a4c','#c8452f'],e:['🍕','🍣','🥑','🍜','🥐','🍔'],c:['Sunday brunch done right','Best lunch of the week','Food coma loading…'],t:['foodie','yum','brunch']},
+ {g:['#a8e6cf','#ffd3b6','#ffaaa5'],e:['🐶','🐱','🐰','🦊'],c:['Look at this face','Meet the newest member of the family','He knows he is the boss'],t:['pets','cute','love']},
+ {g:['#2b5876','#4e4376','#ff7e5f'],e:['🏙️','🌃','🌉','🚕'],c:['City lights','Lost in the streets tonight','The city never sleeps'],t:['citylife','nightout','urban']},
+ {g:['#4facfe','#00f2fe','#fff3b0'],e:['🌊','🏝️','🏄','⛱️'],c:['Salt in the air','Summer state of mind','Take me back'],t:['beach','summer','waves']},
+ {g:['#134e5e','#71b280','#d4fc79'],e:['🏔️','🌲','🌿','🦋'],c:['Weekend reset','Mountains calling','Fresh air, clear mind'],t:['hiking','nature','outdoors']},
+ {g:['#6f4e37','#c8a27a','#f5e6d3'],e:['☕','🥐','📚','🍰'],c:['Morning ritual','Coffee first, adulting later','Cozy corner'],t:['coffee','cozy','slowmorning']},
+ {g:['#232526','#414345','#ff416c'],e:['🏋️','🏃','🧘','🚴'],c:['Leg day done','No excuses','Progress, not perfection'],t:['fitness','gymlife','training']},
+ {g:['#fc5c7d','#6a82fb','#ffe259'],e:['🎨','🎸','📸','🎧'],c:['Work in progress','New piece, finally finished','Making things'],t:['art','creative','music']},
+ {g:['#7f00ff','#e100ff','#ff6ec4'],e:['🎉','🥂','🪩','🎂'],c:['Best night in a while','Birthday mode on','With my people'],t:['party','friends','goodtimes']}];
+function igPick(seed){const r=igMul(seed),t=IGT[Math.floor(r()*IGT.length)];return{r,t,e:t.e[Math.floor(r()*t.e.length)],a:Math.floor(r()*360)}}
+function igArt(seed,ratio,px){
+  const {r,t,e,a}=igPick(seed);
+  const bl=[...Array(4)].map(()=>{const c=t.g[Math.floor(r()*3)];return `<i style="left:${Math.round(r()*100-25)}%;top:${Math.round(r()*100-25)}%;width:${Math.round(50+r()*60)}%;height:${Math.round(50+r()*60)}%;background:radial-gradient(circle,${c},transparent 68%);opacity:.8"></i>`}).join('');
+  return `<div class="igart" style="${ratio?`padding-bottom:${ratio*100}%`:'height:100%'};background:linear-gradient(${a}deg,${t.g[0]},${t.g[1]} 55%,${t.g[2]})">${bl}<div class="ige" style="font-size:${px}px">${e}</div></div>`}
+const igAv=(p,s)=>`<div class="igav" style="width:${s}px;height:${s}px;font-size:${Math.round(s*.42)}px;background:linear-gradient(135deg,${p.c[0]},${p.c[1]})">${esc(p.n[0])}</div>`;
+const igSvg=(p,f,s,w)=>`<svg width="${w||26}" height="${w||26}" viewBox="0 0 24 24" fill="${f||'none'}" stroke="${s||'#000'}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+const IGPH='<path d="M12 21s-7.500-4.600-9.600-9.300C.9 8.300 3 4.500 6.600 4.500c2 0 3.500 1.100 4.400 2.500.9-1.400 2.400-2.500 4.400-2.500 3.600 0 5.700 3.800 4.200 7.200C19.500 16.400 12 21 12 21z"/>';
+const IGI={
+ heart:(on,s)=>igSvg(IGPH,on?'#ff3040':'none',on?'#ff3040':(s||'#000')),
+ heartT:on=>igSvg(IGPH,on?'#000':'none'),
+ comment:s=>igSvg('<path d="M21 11.500a8.500 8.500 0 0 1-12.300 7.600L3 21l1.900-5.600A8.500 8.500 0 1 1 21 11.500z"/>','none',s),
+ dm:s=>igSvg('<path d="M22 3 2 10.500l7.500 3L12 21z"/><path d="M22 3 9.500 13.500"/>','none',s),
+ save:on=>igSvg('<path d="M6 3h12v18l-6-5-6 5z"/>',on?'#000':'none'),
+ home:on=>igSvg('<path d="M3 11 12 3l9 8v10h-6v-6H9v6H3z"/>',on?'#000':'none'),
+ search:on=>igSvg('<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>','none','#000').replace('stroke-width="2"',`stroke-width="${on?3:2}"`),
+ reels:on=>igSvg('<rect x="3" y="3" width="18" height="18" rx="5"/><path d="M3 9h18M9 3l3 6M15 3l3 6"/><path d="M10.500 12.500 15 15.500l-4.500 3z" fill="#000"/>','none','#000').replace('stroke-width="2"',`stroke-width="${on?2.8:2}"`),
+ back:igSvg('<path d="M15 4 7 12l8 8"/>','none','#000',28),
+ cam:igSvg('<path d="M9 4 7.500 6H4a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1h-3.500L15 4z"/><circle cx="12" cy="12.500" r="3.500"/>','none','#8e8e93',24),
+ mag:igSvg('<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>','none','#8e8e93',18),
+ edit:igSvg('<path d="M12 20h9"/><path d="M16.500 3.500a2.100 2.100 0 0 1 3 3L7 19l-4 1 1-4z"/>','none','#000',24),
+ phone:igSvg('<path d="M6.600 10.800a15 15 0 0 0 6.600 6.600l2.200-2.200a1 1 0 0 1 1-.25c1.100.37 2.300.57 3.600.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.500a1 1 0 0 1 1 1c0 1.300.2 2.500.57 3.600a1 1 0 0 1-.25 1z"/>','none','#000',24),
+ video:igSvg('<rect x="2" y="6" width="14" height="12" rx="3"/><path d="m16 10 6-3v10l-6-3z"/>','none','#000',26)};
+
+const IGDM=['hey! are you up?','omg look at this 😂','did you see my story?','we need to plan something soon','haha that photo is so good','can you send me the pic from yesterday?','you free tonight?','sent you a reel 👀','miss you!! ❤️','dude. DUDE.'];
+const IGCM=['🔥🔥🔥','Love this!','Where is this?? 😍','Amazing shot','Goals 🙌','So good 😂','Wow!','Need to go there asap'];
+const IGRE=['haha yes!','omg 😂','sure, let us do it','lol','wait what?? tell me more','❤️❤️','love it','ok see you then 👍','cannot talk now, will call you later','no way!!'];
+
+/* state */
+const IGS=Object.assign({dm:null,act:null,seen:{}},store.get('fhig',{}));
+const igFirst=!store.get('fhig',null);
+const igSave=()=>{IGS.dm.forEach(t=>{t.m=t.m.slice(-60)});store.set('fhig',{dm:IGS.dm.slice(0,30),act:IGS.act.slice(0,40),seen:IGS.seen})};
+if(!IGS.dm){const n=Date.now();IGS.dm=[
+ {h:'alex.rv',u:1,t:n-9*60000,m:[['them','bro did you see this 😂'],['them','sending the reel now']]},
+ {h:'laura.sol',u:0,t:n-5*3600000,m:[['me','see you tomorrow!'],['them','perfect 😊']]},
+ {h:'mamarosa',u:1,t:n-26*3600000,m:[['them','Hi cariño, call me when you can ❤️']]},
+ {h:'sofi.gomez',u:0,t:n-50*3600000,m:[['them','that place was amazing!!']]}]}
+if(!IGS.act){const n=Date.now();IGS.act=[
+ {id:'a1',type:'like',h:'laura.sol',n:0,x:'',t:n-20*60000,u:1},
+ {id:'a2',type:'follow',h:'nico.travels',n:0,x:'',t:n-55*60000,u:1},
+ {id:'a3',type:'comment',h:'vale.eats',n:0,x:'🔥🔥 love this!',t:n-2*3600000,u:1},
+ {id:'a4',type:'like',h:'carlos_m',n:14,x:'',t:n-5*3600000,u:0},
+ {id:'a5',type:'like',h:'luna.photo',n:0,x:'',t:n-27*3600000,u:0}]}
+const igBadge=()=>IGS.dm.reduce((a,x)=>a+(x.u||0),0)+IGS.act.filter(x=>x.u).length;
+function igSync(){BADGES.instagram=igBadge();buildHome();igSave()}
+igSync();
+if(igFirst){const n=Date.now();NT.push({id:'ig1',app:'instagram',title:'alex.rv',text:'sending the reel now',t:n-9*60000,cid:'dm:alex.rv'},{id:'ig2',app:'instagram',title:'Instagram',text:'laura.sol liked your photo.',t:n-20*60000,cid:'act'});NT.sort((a,b)=>a.t-b.t);svN();renderNotifs()}
+
+let IGV=null,IGPEND=null,IGR=null,IGGO=null,IGPOSTS=[],IGSCR=0,IGN=0,IGEX=null;const IGTYP={};
+function igPost(){const seed=Math.floor(Math.random()*1e9),r=igMul(seed+7),{t}=igPick(seed);
+ return{id:'p'+(IGN++),seed,u:rnd(IGP).h,ratio:r()<.55?1:1.25,cap:rnd(t.c)+' '+t.t.slice(0,2).map(x=>'#'+x).join(' '),likes:Math.floor(20+r()*r()*4200),com:Math.floor(r()*r()*140),ago:rnd(['12 minutes ago','1 hour ago','3 hours ago','5 hours ago','Yesterday','2 days ago']),liked:false,saved:false}}
+const igFrames=h=>[0,1,2].slice(0,2+igHs(h)%2).map(i=>igHs(h)%100000+i*977);
+const igRest=a=>a.type==='like'?(a.n?`and ${a.n} others liked your photo.`:'liked your photo.'):a.type==='follow'?'started following you.':`commented: ${esc(a.x)}`;
+const igText=a=>a.h+' '+(a.type==='like'?(a.n?`and ${a.n} others liked your photo.`:'liked your photo.'):a.type==='follow'?'started following you.':'commented: '+a.x);
+
+/* events (work even when the app is closed) */
+function igPush(text,cid,title){
+  const inApp=current==='instagram'&&!locked;
+  if(!inApp){if(CFG.igsnd)ding();vib(120);addNotif('instagram',title||'Instagram',text,cid);if(!locked)banner(ICONS.instagram(),title||'Instagram',text,()=>igGo(cid))}
+  IGR&&IGR();
+}
+function igAct(k,h,x){
+  const a={id:'a'+Date.now()+Math.random().toString(36).slice(2,5),type:k,h,x:x||'',n:k==='like'&&Math.random()<.3?2+Math.floor(Math.random()*38):0,t:Date.now(),u:1};
+  IGS.act.unshift(a);igSync();igPush(igText(a),'act');
+}
+function igDm(h,text){
+  let th=IGS.dm.find(x=>x.h===h);if(!th){th={h,m:[],u:0,t:0};IGS.dm.push(th)}
+  th.m.push(['them',text]);th.t=Date.now();
+  const open=current==='instagram'&&!locked&&IGV&&IGV.view==='dm'&&IGV.th===h;
+  if(!open)th.u=(th.u||0)+1;
+  IGS.dm.sort((a,b)=>b.t-a.t);igSync();
+  if(!open)igPush(text,'dm:'+h,h);else IGR&&IGR();
+}
+function igSend(h,x){
+  let th=IGS.dm.find(t=>t.h===h);if(!th){th={h,m:[],u:0,t:0};IGS.dm.push(th)}
+  th.m.push(['me',x]);th.t=Date.now();IGS.dm.sort((a,b)=>b.t-a.t);igSave();
+  IGTYP[h]=1;IGR&&IGR();
+  setTimeout(()=>{delete IGTYP[h];igDm(h,rnd(IGRE))},2200+Math.random()*2500);
+}
+function igFake(kind,text){
+  const k=kind||rnd(['like','like','like','dm','dm','follow','comment']),p=rnd(IGP);
+  if(k==='dm')return igDm(p.h,text||rnd(IGDM));
+  igAct(k,p.h,k==='comment'?(text||rnd(IGCM)):'');
+}
+function igGo(cid){
+  const P=cid&&cid.indexOf('dm:')===0?{tab:'home',view:'dm',th:cid.slice(3)}:cid==='dm'?{tab:'home',view:'dmlist'}:{tab:'act',view:null};
+  if(current==='instagram'&&IGGO){IGGO(P);return}
+  IGPEND=P;openFrom('instagram');
+}
+
+/* the app */
+APPS.instagram=(b)=>{
+  IGV=IGPEND||{tab:'home',view:null,th:null};IGPEND=null;
+  b.style.background='#fff';b.style.overflow='hidden';
+  let stT=null,lastTap=0,lastId='',rc=0;
+  const I=s=>b.querySelector(s),pp=id=>IGPOSTS.find(p=>p.id===id);
+  const n0=n=>Number(n).toLocaleString('en-US');
+  cleanup=()=>{clearInterval(stT);IGR=null;IGGO=null;b.style.overflow='';b.style.background=''};
+  IGGO=P=>{IGV=P;render()};
+
+  function HB(){
+    const d=IGS.dm.reduce((a,x)=>a+(x.u||0),0),a=IGS.act.filter(x=>x.u).length;
+    const set=(id,n)=>{const e=I(id);if(e){e.textContent=n>9?'9+':n;e.style.display=n?'flex':'none'}};
+    set('#igbh',a);set('#igbd',d);
+    const tb=I('#igtb [data-t=act]');if(tb){const o=tb.querySelector('.igdot');if(a&&!o)tb.insertAdjacentHTML('beforeend','<i class="igdot"></i>');if(!a&&o)o.remove()}
+  }
+  const head=()=>{const t=IGV.tab;
+    if(t==='home')return `<div class="igh"><span class="iglogo">Instagram</span><div style="display:flex;gap:22px;align-items:center"><div class="igbw" id="ighrt">${IGI.heart(0)}<b class="igb" id="igbh"></b></div><div class="igbw" id="ighdm">${IGI.dm()}<b class="igb" id="igbd"></b></div></div></div>`;
+    if(t==='search')return `<div class="igh" style="min-height:84px"><div class="igsr">${IGI.mag} Search</div></div>`;
+    return `<div class="igh"><b style="font-size:${t==='act'?26:20}px">${{reels:'Reels',act:'Activity',me:IGME.h}[t]}</b>${t==='me'?`<div class="igbw" id="ighdm">${IGI.dm()}<b class="igb" id="igbd"></b></div>`:''}</div>`};
+  const tabs=()=>{const t=IGV.tab,A=IGS.act.some(x=>x.u);
+    const ti=(k,s)=>`<div data-t="${k}">${s}${k==='act'&&A?'<i class="igdot"></i>':''}</div>`;
+    return `<div class="igt" id="igtb">${ti('home',IGI.home(t==='home'))}${ti('search',IGI.search(t==='search'))}${ti('reels',IGI.reels(t==='reels'))}${ti('act',IGI.heartT(t==='act'))}<div data-t="me"><div class="igav" style="width:27px;height:27px;font-size:12px;background:linear-gradient(135deg,${IGME.c[0]},${IGME.c[1]});${t==='me'?'outline:2px solid #000;outline-offset:1.5px':''}">Y</div></div></div>`};
+
+  function render(){
+    const v=IGV;
+    if(v.view==='dmlist')return dmList();
+    if(v.view==='dm')return thread();
+    b.innerHTML=`<div class="ig">${head()}<div class="igc" id="igc"></div>${tabs()}<div class="igo" id="igo"></div></div>`;
+    b.querySelectorAll('#igtb [data-t]').forEach(e=>e.onclick=()=>{if(IGV.tab==='home'&&I('#igc'))IGSCR=I('#igc').scrollTop;IGV={tab:e.dataset.t,view:null,th:null};render()});
+    const r=I('#ighrt');if(r)r.onclick=()=>{IGSCR=I('#igc').scrollTop;IGV={tab:'act',view:null,th:null};render()};
+    const d=I('#ighdm');if(d)d.onclick=()=>{if(IGV.tab==='home')IGSCR=I('#igc').scrollTop;IGV={tab:IGV.tab,view:'dmlist',th:null};render()};
+    const c=I('#igc');({home,search,reels,act,me})[v.tab](c);HB();
+  }
+  IGR=()=>{HB();if(IGV.view==='dm')thMsgs();else if(IGV.view==='dmlist')drawDmList();else if(IGV.tab==='act'&&!IGV.view&&I('#igc'))act(I('#igc'))};
+
+  /* home: stories + feed */
+  const postH=p=>{const u=igU(p.u);return `<div class="igpost" data-id="${p.id}"><div class="igph">${igAv(u,32)}<b style="font-size:14px;flex:1">${p.u}</b><span style="font-weight:700;letter-spacing:1px">···</span></div><div class="igpim" data-id="${p.id}">${igArt(p.seed,p.ratio,p.ratio>1?150:130)}<div class="igpop">${igSvg(IGPH,'#fff','#fff',96)}</div></div><div class="igpa"><span class="igl" data-id="${p.id}">${IGI.heart(p.liked)}</span>${IGI.comment()}${IGI.dm()}<span class="igsv" data-id="${p.id}" style="margin-left:auto">${IGI.save(p.saved)}</span></div><div class="igtx" style="font-weight:600"><span class="igcnt" data-id="${p.id}">${n0(p.likes+(p.liked?1:0))} likes</span></div><div class="igtx"><b>${p.u}</b> ${esc(p.cap)}</div><div class="igsm">View all ${p.com} comments</div><div class="igsm t">${p.ago}</div></div>`};
+  function feedMore(){const f=I('#igfeed');if(!f)return;f.insertAdjacentHTML('beforeend',IGPOSTS.slice(rc).map(postH).join(''));rc=IGPOSTS.length}
+  function stories(){
+    const el=I('#igst');if(!el)return;
+    const L=IGP.slice(0,9).map(p=>p.h).sort((a,c)=>(IGS.seen[a]?1:0)-(IGS.seen[c]?1:0));
+    el.innerHTML=`<div class="igs1" data-st="me"><div style="position:relative;width:68px;height:68px;display:flex;align-items:center;justify-content:center">${igAv(IGME,62)}<span class="igplus">+</span></div><span>Your story</span></div>`+L.map(h=>`<div class="igs1" data-st="${h}"><div class="igring ${IGS.seen[h]?'seen':''}"><div>${igAv(igU(h),56)}</div></div><span>${h}</span></div>`).join('');
+  }
+  function like(id,force,pim){
+    const p=pp(id);if(!p)return;
+    const pop=()=>{const e=pim&&pim.querySelector('.igpop');if(e){e.classList.remove('on');void e.offsetWidth;e.classList.add('on')}};
+    if(force){pop();if(p.liked)return;p.liked=true}else p.liked=!p.liked;
+    b.querySelectorAll(`.igl[data-id="${id}"]`).forEach(e=>e.innerHTML=IGI.heart(p.liked));
+    b.querySelectorAll(`.igcnt[data-id="${id}"]`).forEach(e=>e.textContent=n0(p.likes+(p.liked?1:0))+' likes');
+  }
+  function home(c){
+    c.innerHTML='<div class="igst" id="igst"></div><div id="igfeed"></div>';
+    while(IGPOSTS.length<6)IGPOSTS.push(igPost());
+    rc=0;stories();feedMore();c.scrollTop=IGSCR;
+    c.onscroll=()=>{IGSCR=c.scrollTop;if(c.scrollTop+c.clientHeight>c.scrollHeight-800){for(let i=0;i<3;i++)IGPOSTS.push(igPost());if(IGPOSTS.length>80){IGPOSTS=IGPOSTS.slice(-80);rc=Math.min(rc,80)}feedMore()}};
+    c.onclick=e=>{
+      const st=e.target.closest('[data-st]');if(st)return openStory(st.dataset.st);
+      const pi=e.target.closest('.igpim');
+      if(pi){const id=pi.dataset.id,n=Date.now();if(lastId===id&&n-lastTap<350){like(id,true,pi);lastTap=0}else lastTap=n;lastId=id;return}
+      const hb=e.target.closest('.igl');if(hb)return like(hb.dataset.id);
+      const sb=e.target.closest('.igsv');if(sb){const p=pp(sb.dataset.id);p.saved=!p.saved;sb.innerHTML=IGI.save(p.saved)}
+    };
+  }
+
+  /* stories viewer */
+  function openStory(h){
+    const own=h==='me',p=own?IGME:igU(h),fr=own?[IGOWN[0]+5,IGOWN[3]+5]:igFrames(h),ov=I('#igo');
+    let i=0,pr=0,paus=false;const hw=own?'1':String(igHs(h)%11+1);
+    if(!own){IGS.seen[h]=1;igSave()}
+    setStatusDark(false);$('#sbfade').style.opacity=0;
+    const done=()=>{clearInterval(stT);ov.innerHTML='';setStatusDark(true);$('#sbfade').style.opacity=1;stories()};
+    const next=()=>{if(i<fr.length-1){i++;show()}else done()};
+    const show=()=>{
+      pr=0;const {t}=igPick(fr[i]);
+      ov.innerHTML=`${igArt(fr[i],0,190)}<div class="igss"></div><div class="igpbar">${fr.map((_,k)=>`<div><i style="width:${k<i?100:0}%"></i></div>`).join('')}</div><div class="ighd">${igAv(p,34)}<b>${own?'Your story':p.h}</b><span>${hw}h</span><span id="igx" style="margin-left:auto;font-size:34px;line-height:1;opacity:1;cursor:pointer;padding:0 4px">×</span></div><div class="igstx"><span>${esc(t.c[fr[i]%t.c.length])}</span></div><div class="igtap" id="igtl" style="left:0;width:32%"></div><div class="igtap" id="igtr" style="right:0;width:68%"></div>`+(own?'':`<form class="igsr2" id="igsf"><input id="igsi" placeholder="Send message" autocomplete="off">${IGI.heart(0,'#fff')}${IGI.dm('#fff')}</form>`);
+      ov.querySelector('#igx').onclick=done;
+      ov.querySelector('#igtl').onclick=()=>{if(i>0)i--;show()};
+      ov.querySelector('#igtr').onclick=next;
+      const f=ov.querySelector('#igsf');
+      if(f){const inp=f.querySelector('input');inp.onfocus=()=>paus=true;inp.onblur=()=>paus=false;
+        f.onsubmit=e=>{e.preventDefault();const x=inp.value.trim();if(!x)return;inp.value='';inp.blur();igSend(p.h,x);toast('<span>Reply sent to <b>'+esc(p.h)+'</b></span>',1800)}}
+    };
+    show();clearInterval(stT);
+    stT=setInterval(()=>{if(paus)return;pr+=40/4500;const bar=ov.querySelectorAll('.igpbar i')[i];if(bar)bar.style.width=Math.min(100,pr*100)+'%';if(pr>=1)next()},40);
+  }
+
+  /* search / reels */
+  function search(c){
+    if(!IGEX)IGEX=[...Array(36)].map(()=>Math.floor(Math.random()*1e9));
+    c.innerHTML=`<div class="iggr">${IGEX.map(s=>`<div>${igArt(s,1,46)}</div>`).join('')}</div>`;
+  }
+  function reels(c){
+    c.style.scrollSnapType='y mandatory';
+    c.innerHTML=[...Array(5)].map(()=>igPost()).map(p=>`<div class="igr">${igArt(p.seed,0,170)}<div class="igrs"></div><div class="igrr"><div>${IGI.heart(0,'#fff')}${n0(p.likes)}</div><div>${IGI.comment('#fff')}${p.com}</div><div>${IGI.dm('#fff')}</div></div><div class="igrb"><div style="display:flex;gap:8px;align-items:center;margin-bottom:6px">${igAv(igU(p.u),30)}<b>${p.u}</b><span class="igfl">Follow</span></div>${esc(p.cap)}</div></div>`).join('');
+  }
+
+  /* activity */
+  function act(c){
+    const A=IGS.act,nw=A.filter(x=>x.u),old=A.filter(x=>!x.u);
+    const row=a=>`<div class="igar">${igAv(igU(a.h),44)}<div class="igat"><b>${a.h}</b> ${igRest(a)} <span>${ago(a.t)}</span></div>${a.type==='follow'?`<span class="igfb ${a.fb?'on':''}" data-fb="${a.id}">${a.fb?'Following':'Follow'}</span>`:`<div class="igth">${igArt(IGOWN[igHs(a.id)%9],1,24)}</div>`}</div>`;
+    c.innerHTML=(nw.length?`<div class="igsec">New</div>${nw.map(row).join('')}`:'')+`<div class="igsec">${nw.length?'Earlier':'This week'}</div>`+old.map(row).join('');
+    c.onclick=e=>{const f=e.target.closest('[data-fb]');if(!f)return;const a=IGS.act.find(x=>x.id===f.dataset.fb);a.fb=!a.fb;f.classList.toggle('on',a.fb);f.textContent=a.fb?'Following':'Follow'};
+    if(nw.length){A.forEach(x=>x.u=0);igSync();HB()}
+  }
+
+  /* profile */
+  function me(c){
+    const fol=1284+IGS.act.filter(a=>a.type==='follow').length;
+    c.innerHTML=`<div class="igpr"><div style="display:flex;align-items:center;gap:22px">${igAv(IGME,86)}<div class="igstats"><div><b>9</b>posts</div><div><b>${n0(fol)}</b>followers</div><div><b>312</b>following</div></div></div><div style="margin-top:12px;font-size:14px;line-height:1.4"><b>Your Name</b><br>Living in Fhone ✨<br>just vibes &amp; good light</div><div class="igpb2"><div>Edit profile</div><div>Share profile</div></div></div><div class="iggr">${IGOWN.map(s=>`<div>${igArt(s,1,46)}</div>`).join('')}</div>`;
+  }
+
+  /* direct messages */
+  function dmList(){
+    b.innerHTML=`<div class="ig"><div class="igh" style="justify-content:flex-start;gap:14px"><span id="igbk" style="cursor:pointer;display:flex">${IGI.back}</span><b style="font-size:20px;flex:1">${IGME.h}</b><span style="display:flex">${IGI.edit}</span></div><div class="igc" id="igdl"></div></div>`;
+    I('#igbk').onclick=()=>{IGV={tab:IGV.tab,view:null,th:null};render()};
+    drawDmList();
+  }
+  function drawDmList(){
+    const l=I('#igdl');if(!l)return;
+    l.innerHTML=`<div style="padding:4px 16px 10px;display:flex"><div class="igsr">${IGI.mag} Search</div></div><div style="display:flex;justify-content:space-between;padding:6px 16px 10px"><b style="font-size:16px">Messages</b><span style="color:#0095f6;font-size:14px;font-weight:600">Requests</span></div>`+IGS.dm.map(t=>{const p=igU(t.h),last=t.m[t.m.length-1]||['them',''],un=t.u>0;return `<div class="igdr" data-h="${t.h}">${igAv(p,56)}<div style="flex:1;min-width:0"><div style="font-size:14px;${un?'font-weight:600':''}">${esc(p.n)} <span style="color:#8e8e93;font-weight:400">${t.h}</span></div><div class="igdp" style="${un?'font-weight:600;color:#000':''}">${last[0]==='me'?'You: ':''}${esc(last[1])} · ${ago(t.t)}</div></div>${un?'<i class="igun"></i>':''}${IGI.cam}</div>`}).join('');
+    l.querySelectorAll('.igdr').forEach(e=>e.onclick=()=>{IGV={tab:IGV.tab,view:'dm',th:e.dataset.h};render()});
+  }
+  function thMsgs(){
+    const m=I('#igm');if(!m)return;const th=IGS.dm.find(x=>x.h===IGV.th);
+    if(th&&th.u){th.u=0;igSync()}
+    m.innerHTML=`<div style="text-align:center;color:#8e8e93;font-size:12px;padding:6px 0">Today</div>`+(th?th.m:[]).map(x=>`<div class="igbub ${x[0]}">${esc(x[1])}</div>`).join('')+(IGTYP[IGV.th]?'<div class="igbub them ty"><i></i><i></i><i></i></div>':'');
+    m.scrollTop=m.scrollHeight;
+  }
+  function thread(){
+    const h=IGV.th,p=igU(h);
+    b.innerHTML=`<div class="ig"><div class="igh" style="min-height:96px;gap:12px;justify-content:flex-start;border-bottom:.5px solid #efefef"><span id="igbk" style="cursor:pointer;display:flex">${IGI.back}</span>${igAv(p,34)}<div style="flex:1;line-height:1.2;min-width:0"><b style="font-size:15px">${esc(p.n)}</b><div style="font-size:12px;color:#8e8e93">${h}</div></div>${IGI.phone}${IGI.video}</div><div class="igc" id="igm" style="display:flex;flex-direction:column;gap:6px;padding:12px"></div><form class="igin" id="igf"><input id="igi" placeholder="Message..." autocomplete="off"><span class="igsend" id="igsd">Send</span></form></div>`;
+    I('#igbk').onclick=()=>{IGV={tab:IGV.tab,view:'dmlist',th:null};render()};
+    const f=I('#igf'),i=I('#igi'),sd=I('#igsd');
+    const go=()=>{const x=i.value.trim();if(!x)return;i.value='';sd.classList.remove('on');igSend(h,x);thMsgs()};
+    f.onsubmit=e=>{e.preventDefault();go()};sd.onclick=go;i.oninput=()=>sd.classList.toggle('on',!!i.value.trim());
+    thMsgs();
+  }
+  render();
+};
+
+/* shortcut key "I" and link command #ig=dm|like|follow|comment&in=5 */
+addEventListener('keydown',e=>{
+  if(e.target.closest&&e.target.closest('input,textarea,select'))return;
+  if(e.metaKey||e.ctrlKey||e.altKey||e.key.toLowerCase()!=='i')return;
+  toast('<span>📸 Instagram activity in '+fmtD(CFG.qd)+'</span>',2000);setTimeout(()=>igFake(),CFG.qd*1000);
+});
+function runIgHash(){
+  const h=location.hash.slice(1);if(!/(^|&)ig=/.test(h))return;
+  const p=new URLSearchParams(h),k=p.get('ig'),m=/^(\d+(?:\.\d+)?)([sm]?)$/.exec(p.get('in')||'5'),sec=m?(+m[1])*(m[2]==='m'?60:1):5;
+  setTimeout(()=>igFake(['like','dm','follow','comment'].includes(k)?k:undefined,p.get('text')||undefined),sec*1000);
+  history.replaceState(null,'',location.pathname+location.search);
+}
+addEventListener('hashchange',runIgHash);runIgHash();
 
 /* ---------- boot ---------- */
 tick();
