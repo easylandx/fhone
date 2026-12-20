@@ -148,9 +148,11 @@ function fit(){
   const phone=mode==='phone'||(mode==='auto'&&touch&&small);
   const root=document.documentElement,wrap=$('#stageWrap'),st=$('#stage');
   root.classList.toggle('phone',phone);root.classList.toggle('sa',phone&&isSA());
+  const fill=!!(store.get('fhcfg',{})||{}).fill;
+  [document.body,wrap].forEach(e=>{e.style.bottom='';e.style.height=''});   // measure the real visible area first
   const vw=wrap.clientWidth||innerWidth;
-  let vh=Math.max(wrap.clientHeight,innerHeight);
-  if(phone&&isSA()&&isIOS&&vw<vh)vh=Math.max(vh,screen.height);   // fill the area under the home indicator too
+  let vh=Math.max(wrap.clientHeight,innerHeight);                          // never taller than what is really visible
+  if(phone&&fill&&vw<vh+120){const H=Math.max(vh,screen.height);if(H>vh){vh=H;[document.body,wrap].forEach(e=>{e.style.bottom='auto';e.style.height=H+'px'})}}   // optional: paint down to the screen edge
   const s=(phone&&vw<vh)?vw/390:Math.min(vw/390,vh/760);
   st.style.height=(vh/s)+'px';
   st.style.transform=`scale(${s})`;
@@ -233,7 +235,7 @@ lock.addEventListener('pointerdown',e=>{if(e.target.closest('.lbtn'))return;drag
 lock.addEventListener('pointermove',e=>{if(dragY===null)return;const dy=Math.min(0,(e.clientY-dragY)/(parseFloat($('#stage').style.transform.slice(6))||1));lock.style.transform=`translateY(${dy}px)`;const p=Math.min(1,-dy/400);$('#home').style.opacity='';$('#home').classList.toggle('away',p<.15)});
 lock.addEventListener('pointerup',e=>{if(dragY===null)return;const dy=(e.clientY-dragY)/(parseFloat($('#stage').style.transform.slice(6))||1);dragY=null;lock.style.transition='';if(dy<-140)unlock();else{lock.style.transform='translateY(0)';$('#home').classList.add('away')}});
 lock.addEventListener('wheel',e=>{if(e.deltaY>20)unlock()});
-addEventListener('keydown',e=>{if(e.key==='ArrowUp'||e.key==='Enter'){if(locked)unlock();} if(e.key==='Escape'&&!locked){current?goHome():doLock()}});
+addEventListener('keydown',e=>{if(e.key==='ArrowUp'||e.key==='Enter'){if(locked)unlock();} if(e.key==='Escape'&&!locked&&!(window.qp&&qp.classList.contains('show'))){current?goHome():doLock()}});
 $('#flash').onclick=e=>{e.stopPropagation();const f=$('#flash');f.classList.toggle('on');$('#wall').style.filter=f.classList.contains('on')?'brightness(1.8) saturate(.5)':''};
 $('#lcam').onclick=e=>{e.stopPropagation();unlock(()=>openApp('camera'))};
 $('#homebar').addEventListener('click',()=>{if(locked)unlock();else if(current)goHome()});
@@ -536,10 +538,10 @@ APPS.generic=(b,id)=>{b.innerHTML=`<div style="margin:auto;text-align:center;col
 /* ================= FHONE DAILY LIFE: calls, WhatsApp, simulator settings ================= */
 const st_=document.createElement('style');st_.textContent=`#fcall{position:absolute;inset:0;z-index:85;display:none;flex-direction:column;align-items:center;padding-top:110px;color:#fff;background:linear-gradient(#4a5568,#1a202c)}#nb{position:absolute;top:max(52px,calc(var(--sat,0px) - 6px));left:10px;right:10px;z-index:210;background:rgba(235,235,240,.96);color:#000;border-radius:24px;padding:12px;display:flex;gap:10px;align-items:center;transform:translateY(-34px) scale(.35);opacity:0;transform-origin:50% 0;pointer-events:none;transition:transform .45s cubic-bezier(.2,.9,.3,1.15),opacity .25s;box-shadow:0 6px 24px rgba(0,0,0,.3);cursor:pointer}#nb.show{transform:none;opacity:1;pointer-events:auto}.cg{color:#fff;font-size:12px;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer}.cg i{font-style:normal;width:66px;height:66px;border-radius:50%;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;font-size:24px}.cg.on i{background:#fff;color:#000}`;document.head.appendChild(st_);
 const rnd=a=>a[Math.floor(Math.random()*a.length)],hm=()=>{const d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())};
-const CFG=Object.assign({auto:false,every:2,mix:60,ring:.6,voice:true,rate:1,pitch:1,ans:5,vib:true,wasnd:true,mode:'auto',sbfade:true},store.get('fhcfg',{}));
+const CFG=Object.assign({auto:false,every:2,mix:60,ring:.6,voice:true,rate:1,pitch:1,ans:5,vib:true,wasnd:true,mode:'auto',sbfade:true,qd:5,qc:'',fill:false},store.get('fhcfg',{}));
 const sv=()=>store.set('fhcfg',CFG);
 const applyUI=()=>document.documentElement.classList.toggle('nofade',!CFG.sbfade);applyUI();
-let _lt=0;$('#island').addEventListener('pointerdown',()=>{const n=Date.now();if(n-_lt<350){_lt=0;if(!locked)doLock()}else _lt=n});
+let _tc=0,_tt;$('#island').addEventListener('pointerdown',()=>{_tc++;clearTimeout(_tt);_tt=setTimeout(()=>{const n=_tc;_tc=0;if(n===2&&!locked)doLock();else if(n>=3)openQP()},340)});
 const CT=[
 {id:'mom',n:'Mom',num:'+34 600 112 233',c:'#e8896b',p:1.3,r:['Hi sweetheart, are you coming for dinner?','Call me when you can ❤️','Did you eat something today?'],s:['Hello dear, how are you?','Are you coming for dinner tonight?','Do not forget your jacket, it is cold.'],m:['Are you coming for lunch on Sunday?','Call me when you are free ❤️','Did you see the photos I sent?']},
 {id:'alex',n:'Alex',num:'+34 611 220 330',c:'#34b7f1',p:.8,r:['haha nice 😂','On my way!','Are we still on for tonight?'],s:['Hey, what is up? Got a minute?','Man, you will not believe what happened.','Let us grab a coffee later.'],m:['bro look at this 😂😂','Are you free tonight?','Did you watch the game?']},
@@ -626,13 +628,13 @@ function fhPanel(b){b.style.background='#f2f2f7';
  const card=(t,h)=>`<div style="color:#6d6d72;font-size:13px;padding:0 32px 6px;text-transform:uppercase">${t}</div><div style="background:#fff;border-radius:12px;margin:0 16px 22px;overflow:hidden">${h}</div>`;
  b.innerHTML=`<div class="navbar" style="min-height:60px"><span id="bk" style="cursor:pointer;color:#007aff;display:flex;gap:6px;align-items:center">${svgI.back} Settings</span></div><div class="big">Fhone</div><div style="flex:1;overflow:auto">`+
  `<div id="hlp" style="margin:0 16px 22px;background:#fff;border-radius:12px;padding:10px 16px;display:flex;gap:12px;align-items:center;cursor:pointer">${ico('#0a84ff','<span style="color:#fff;font-weight:700;font-size:18px">?</span>')}<span style="flex:1;font-size:17px">How Fhone works</span>${svgI.chev}</div>`+
- card('Display',`<div style="padding:12px 16px;display:flex;gap:8px">${['auto','phone','mockup'].map(m=>`<button class="pill" data-mode="${m}" style="flex:1;text-transform:capitalize;background:${CFG.mode===m?'#007aff':'#eee'};color:${CFG.mode===m?'#fff':'#000'}">${m}</button>`).join('')}</div>`+sw('sbfade','Fade behind status bar')+`<div style="padding:4px 16px 12px;font-size:13px;color:#6d6d72;line-height:1.35">Auto: full screen on a phone, framed mockup on a computer. Phone mode hides the fake status bar and island so the real ones show. Double-tap the island area to lock.</div>`)+
+ card('Display',`<div style="padding:12px 16px;display:flex;gap:8px">${['auto','phone','mockup'].map(m=>`<button class="pill" data-mode="${m}" style="flex:1;text-transform:capitalize;background:${CFG.mode===m?'#007aff':'#eee'};color:${CFG.mode===m?'#fff':'#000'}">${m}</button>`).join('')}</div>`+sw('sbfade','Fade behind status bar')+sw('fill','Fill bottom edge (try if a black bar shows)')+`<div style="padding:4px 16px 12px;font-size:13px;color:#6d6d72;line-height:1.35">Auto: full screen on a phone, framed mockup on a computer. Phone mode hides the fake status bar and island so the real ones show. Double-tap the island area to lock.</div>`)+
  card('Life simulation',sw('auto','Random calls & messages')+rg('every','Every (min)',1,10,1)+rg('mix','% messages',0,100,10))+
  card('Calls',rg('ring','Ringtone volume',0,1,.1)+sw('voice','Voice answers')+rg('rate','Voice speed',.6,1.6,.1)+rg('pitch','Voice pitch',.5,1.8,.1)+rg('ans','Answers after (s)',2,15,1)+sw('vib','Vibration'))+
  card('WhatsApp',sw('wasnd','Notification sound'))+
  card('Trigger now (arrives in 5 s)',`<div style="padding:12px 16px;display:flex;flex-direction:column;gap:10px"><select id="tc" style="padding:9px;font-size:16px;border:1px solid #ddd;border-radius:8px;background:#fff">${CT.map(c=>`<option value="${c.id}">${c.n||'Unknown number'}</option>`).join('')}</select><input id="tx" placeholder="Message text (empty = random)" style="border:1px solid #ddd;border-radius:8px;padding:9px;font-size:16px;user-select:text"><div style="display:flex;gap:10px"><button class="pill" id="tm" style="background:#25d366;color:#fff;flex:1">WhatsApp</button><button class="pill" id="tcall" style="background:#007aff;color:#fff;flex:1">Incoming call</button></div><button class="pill" id="tr" style="background:#eee">Reset chats & recents</button></div>`)+`</div>`;
  const q=s=>b.querySelector(s);q('#bk').onclick=()=>{b.innerHTML='';APPS.settings(b)};
- b.querySelectorAll('[data-sw]').forEach(e=>e.onclick=()=>{e.classList.toggle('on');CFG[e.dataset.sw]=e.classList.contains('on');sv();applyUI();autoLoop()});
+ b.querySelectorAll('[data-sw]').forEach(e=>e.onclick=()=>{e.classList.toggle('on');CFG[e.dataset.sw]=e.classList.contains('on');sv();applyUI();fit();autoLoop()});
  b.querySelectorAll('[data-rg]').forEach(e=>e.oninput=()=>{CFG[e.dataset.rg]=+e.value;q('#v_'+e.dataset.rg).textContent=e.value;sv();autoLoop()});
  b.querySelectorAll('[data-mode]').forEach(e=>e.onclick=()=>{CFG.mode=e.dataset.mode;sv();fit();b.innerHTML='';fhPanel(b)});
  q('#hlp').onclick=()=>APPS.help(b,'help',()=>{b.innerHTML='';fhPanel(b)});
@@ -652,11 +654,12 @@ APPS.help=(b,id,back)=>{
  card('Getting around',[
   ['Unlock','Swipe up on the lock screen. On a computer you can also press Enter or the up arrow.'],
   ['Open and close apps','Tap an icon to open it. Swipe up from the bottom bar, or click it, to go back home. On a computer, Esc also goes home.'],
-  ['Lock the phone','Double-tap the Dynamic Island area at the top. Esc on the home screen also locks it.'],
+  ['Lock the phone','Double-tap the Dynamic Island area at the top. Esc on the home screen also locks it. Triple-tap opens the quick trigger panel.'],
   ['Dock and badges','The bottom dock holds Phone, Safari, Clock and Camera. Red badges on icons count unread messages and missed calls.']])+
  card('Display modes',[
   ['Auto','On a phone it fills the whole screen and the real clock, battery and island show. On a computer you see a framed iPhone.'],
-  ['Phone / Mockup','Force either one in Settings → Fhone Simulator → Display. Mockup is handy for screen recordings and demos.']])+
+  ['Phone / Mockup','Force either one in Settings → Fhone Simulator → Display. Mockup is handy for screen recordings and demos.'],
+  ['Black bar at the bottom','Some iPhones give web apps a screen a bit shorter than the display. Fhone fits that area so nothing is cut off. You can try “Fill bottom edge” in Display to paint further down. Turn it off again if the dock gets cut.']])+
  card('Making a call',[
   ['Dial','Open Phone, then Keypad (type a number) or Contacts (tap a name). Press the green button.'],
   ['What you hear','A dial tone, then the ringback tone, then someone answers with a spoken voice. The voice comes from your device’s built-in speech, so it sounds different on each device.'],
@@ -670,6 +673,10 @@ APPS.help=(b,id,back)=>{
   ['Notifications','A banner slides down from the island with a “ding”. Tap it to open that chat. The WhatsApp icon shows a red unread count.'],
   ['Chats','Open WhatsApp, pick a chat and type in the bar at the bottom. Contacts answer a few seconds later with replies that fit each person, and you see “typing…” first.'],
   ['Unread','Opening a chat clears its unread count.']])+
+ card('Quick trigger',[
+  ['Panel','Triple-tap the Dynamic Island area (or press Q on a computer). Pick when it arrives (Now to 10 min), who it is from, then tap Call or WhatsApp. Your last choices are remembered.'],
+  ['Keyboard','On a computer: C fires a call and M fires a message, using the delay from the panel. Press a number first (1 for the first contact, 2 for the second…) to pick who it is from.'],
+  ['Links','Open the page with #call=mom or #msg=alex&text=hello at the end. Add &in=30 for seconds or &in=10m for minutes. Use random instead of a name for anyone. Bookmark these or use them in iPhone Shortcuts.']])+
  card('Simulating a day',[
   ['Random mode','In Settings → Fhone Simulator, turn on “Random calls & messages”. Set how often something happens and the mix of messages versus calls.'],
   ['Trigger now','Pick a contact, optionally type the message text, then tap WhatsApp or Incoming call. It arrives in 5 seconds, which gives you time to lock the phone or leave the app.'],
@@ -688,6 +695,55 @@ APPS.help=(b,id,back)=>{
  `</div>`;
  if(typeof back==='function')b.querySelector('#hbk').onclick=back;
 };
+
+/* ---------- Quick trigger: panel, shortcuts, link commands ---------- */
+const qp=document.createElement('div');qp.id='qp';window.qp=qp;$('#screen').appendChild(qp);
+const qcss=document.createElement('style');qcss.textContent=`#qp{position:absolute;inset:0;z-index:230;display:none;background:rgba(0,0,0,.45);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}#qp.show{display:block}#qp .sh{position:absolute;left:16px;right:16px;top:max(60px,calc(var(--sat,0px) + 6px));background:rgba(242,242,247,.97);color:#000;border-radius:26px;padding:16px;box-shadow:0 10px 40px rgba(0,0,0,.4);transform-origin:50% 0;animation:qin .35s cubic-bezier(.2,.9,.3,1.1)}@keyframes qin{from{transform:scale(.4) translateY(-30px);opacity:0}}#qp .lb{font-size:12px;color:#6d6d72;text-transform:uppercase;margin:14px 0 6px}#qp .chips{display:flex;gap:6px;flex-wrap:wrap}#qp .chip{padding:7px 12px;border-radius:16px;background:#e3e3e8;font-size:14px;cursor:pointer}#qp .chip.on{background:#007aff;color:#fff}#qp .cts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-height:230px;overflow:auto}#qp .ct{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:12px;cursor:pointer;padding:6px 0;border-radius:12px;border:2px solid transparent;min-width:0}#qp .ct span{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#qp .ct.on{border-color:#007aff;background:#fff}#qp .ct i{font-style:normal;width:46px;height:46px;border-radius:50%;color:#fff;font-size:20px;display:flex;align-items:center;justify-content:center}`;document.head.appendChild(qcss);
+const QD=[[0,'Now'],[5,'5 s'],[30,'30 s'],[60,'1 min'],[300,'5 min'],[600,'10 min']];
+const fmtD=n=>n<60?n+' s':Math.round(n/60)+' min';
+function qfire(kind,id,x,sec){
+  const lbl=id?(byId(id).n||byId(id).num):'Random';
+  setTimeout(()=>{kind==='call'?fakeCall(id||null):fakeMsg(id||null,x||undefined)},sec*1000);
+  toast(`${kind==='call'?'📞 Call':'💬 Message'} from <b>${esc(lbl)}</b> ${sec?'in '+fmtD(sec):'now'}`,2500);
+}
+function openQP(){
+  const list=CT.filter(c=>c.n);
+  const tile=(id,n,col,ic)=>`<div class="ct ${CFG.qc===id?'on':''}" data-id="${id}"><i style="background:${col}">${ic}</i><span>${esc(n)}</span></div>`;
+  qp.innerHTML=`<div class="sh"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:20px">Quick trigger</b><span id="qx" style="color:#007aff;font-size:17px;cursor:pointer">Done</span></div>
+  <div class="lb">Arrives in</div><div class="chips">${QD.map(([v,l])=>`<div class="chip ${CFG.qd===v?'on':''}" data-d="${v}">${l}</div>`).join('')}</div>
+  <div class="lb">From</div><div class="cts">${tile('','Random','#8e8e93','🎲')}${list.map(c=>tile(c.id,c.n,c.c,esc(c.n[0]))).join('')}</div>
+  <input id="qt" placeholder="Message text (empty = random)" style="width:100%;margin-top:14px;border:1px solid #d1d1d6;border-radius:10px;padding:10px;font-size:16px;user-select:text;background:#fff">
+  <div style="display:flex;gap:10px;margin-top:12px"><button class="pill" id="qc" style="flex:1;background:#34c759;color:#fff;padding:13px;font-size:17px">Call</button><button class="pill" id="qm" style="flex:1;background:#25d366;color:#fff;padding:13px;font-size:17px">WhatsApp</button></div></div>`;
+  qp.classList.add('show');
+  qp.onclick=e=>{if(e.target===qp)closeQP()};
+  const q=x=>qp.querySelector(x);
+  q('#qx').onclick=closeQP;
+  qp.querySelectorAll('.chip').forEach(e=>e.onclick=()=>{CFG.qd=+e.dataset.d;sv();qp.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c===e))});
+  qp.querySelectorAll('.ct').forEach(e=>e.onclick=()=>{CFG.qc=e.dataset.id;sv();qp.querySelectorAll('.ct').forEach(c=>c.classList.toggle('on',c===e))});
+  const go=k=>{const x=q('#qt').value.trim();closeQP();qfire(k,CFG.qc,x,CFG.qd)};
+  q('#qc').onclick=()=>go('call');q('#qm').onclick=()=>go('msg');
+}
+function closeQP(){qp.classList.remove('show');qp.innerHTML=''}
+let ksel='';
+addEventListener('keydown',e=>{
+  if(e.target.closest&&e.target.closest('input,textarea,select'))return;
+  if(e.metaKey||e.ctrlKey||e.altKey)return;
+  const k=e.key.toLowerCase(),list=CT.filter(c=>c.n);
+  if(k==='q'){qp.classList.contains('show')?closeQP():openQP();return}
+  if(k==='escape'&&qp.classList.contains('show')){closeQP();return}
+  if(/^[1-9]$/.test(k)){const c=list[+k-1];if(c){ksel=c.id;toast(`<span>Contact: <b>${esc(c.n)}</b>. Press C for a call or M for a message.</span>`,2500)}return}
+  if(k==='c'||k==='m'){const id=ksel;ksel='';qfire(k==='c'?'call':'msg',id,'',CFG.qd)}
+});
+function runHash(){
+  const h=location.hash.slice(1);if(!/(^|&)(call|msg)=/.test(h))return;
+  const p=new URLSearchParams(h),t=p.has('call')?'call':'msg',v=p.get(t)||'';
+  const id=CT.find(c=>c.id===v&&c.n)?v:'';
+  const m=/^(\d+(?:\.\d+)?)([sm]?)$/.exec(p.get('in')||'5');
+  const sec=m?(+m[1])*(m[2]==='m'?60:1):5;
+  qfire(t,id,p.get('text')||'',sec);
+  history.replaceState(null,'',location.pathname+location.search);
+}
+addEventListener('hashchange',runHash);runHash();
 autoLoop();
 
 /* ---------- boot ---------- */
