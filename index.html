@@ -555,7 +555,7 @@ APPS.generic=(b,id)=>{b.innerHTML=`<div style="margin:auto;text-align:center;col
 /* ================= FHONE DAILY LIFE: calls, WhatsApp, simulator settings ================= */
 const st_=document.createElement('style');st_.textContent=`#fcall{position:absolute;inset:0;z-index:85;display:none;flex-direction:column;align-items:center;padding-top:110px;color:#fff;background:linear-gradient(#4a5568,#1a202c)}#nb{position:absolute;top:max(52px,calc(var(--sat,0px) - 6px));left:10px;right:10px;z-index:210;background:rgba(235,235,240,.96);color:#000;border-radius:24px;padding:12px;display:flex;gap:10px;align-items:center;transform:translateY(-34px) scale(.35);opacity:0;transform-origin:50% 0;pointer-events:none;transition:transform .45s cubic-bezier(.2,.9,.3,1.15),opacity .25s;box-shadow:0 6px 24px rgba(0,0,0,.3);cursor:pointer}#nb.show{transform:none;opacity:1;pointer-events:auto}.cg{color:#fff;font-size:12px;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer}.cg i{font-style:normal;width:66px;height:66px;border-radius:50%;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;font-size:24px}.cg.on i{background:#fff;color:#000}`;document.head.appendChild(st_);
 const rnd=a=>a[Math.floor(Math.random()*a.length)],hm=()=>{const d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())};
-const CFG=Object.assign({auto:false,every:2,mix:60,ring:.6,voice:true,rate:1,pitch:1,ans:5,vib:true,wasnd:true,mode:'auto',sbfade:true,qd:5,qc:'',fill:false,ig:true,igsnd:true,gm:true,gmsnd:true},store.get('fhcfg',{}));
+const CFG=Object.assign({auto:false,every:2,mix:60,ring:.6,voice:true,rate:1,pitch:1,ans:5,vib:true,wasnd:true,mode:'auto',sbfade:true,qd:5,qc:'',fill:false,ig:true,igsnd:true,gm:true,gmsnd:true,shake:false,shk:'call',shc:'',shd:3,shs:3},store.get('fhcfg',{}));
 const sv=()=>store.set('fhcfg',CFG);
 const applyUI=()=>document.documentElement.classList.toggle('nofade',!CFG.sbfade);applyUI();
 let _tc=0,_tt;$('#island').addEventListener('pointerdown',()=>{_tc++;clearTimeout(_tt);_tt=setTimeout(()=>{const n=_tc;_tc=0;if(n===2&&!locked)doLock();else if(n>=3)openQP()},340)});
@@ -651,12 +651,16 @@ function fhPanel(b){b.style.background='#f2f2f7';
  card('WhatsApp',sw('wasnd','Notification sound'))+
  card('Instagram',sw('ig','Random likes, DMs & follows')+sw('igsnd','Notification sound'))+
  card('Gmail',sw('gm','Random emails')+sw('gmsnd','Notification sound'))+
+ card('Shake to trigger',sw('shake','Shake to trigger')+`<div class="row" style="padding:10px 16px;cursor:default"><span style="width:118px;font-size:15px">Action</span><select id="shk" style="flex:1;padding:8px;font-size:16px;border:1px solid #ddd;border-radius:8px;background:#fff">${[['call','Incoming call'],['msg','WhatsApp message'],['sms','SMS']].map(([v,l])=>`<option value="${v}" ${CFG.shk===v?'selected':''}>${l}</option>`).join('')}</select></div><div class="row" style="padding:10px 16px;cursor:default"><span style="width:118px;font-size:15px">From</span><select id="shc" style="flex:1;padding:8px;font-size:16px;border:1px solid #ddd;border-radius:8px;background:#fff"><option value="">Random</option>${CT.filter(c=>c.n).map(c=>`<option value="${c.id}" ${CFG.shc===c.id?'selected':''}>${c.n}</option>`).join('')}</select></div>`+rg('shd','Delay (s)',0,10,1)+rg('shs','Sensitivity',1,5,1)+`<div style="padding:12px 16px"><button class="pill" id="shtest" style="background:#eee;width:100%">Test: simulate a shake</button><div style="margin-top:8px;font-size:13px;color:#6d6d72;line-height:1.35">Shake the phone 3 times. Higher sensitivity means a lighter shake. iPhone asks for motion access the first time. Works only while the page is open and the screen is on.</div></div>`)+
  card('Trigger now (arrives in 5 s)',`<div style="padding:12px 16px;display:flex;flex-direction:column;gap:10px"><select id="tc" style="padding:9px;font-size:16px;border:1px solid #ddd;border-radius:8px;background:#fff">${CT.map(c=>`<option value="${c.id}">${c.n||'Unknown number'}</option>`).join('')}</select><input id="tx" placeholder="Message text (empty = random)" style="border:1px solid #ddd;border-radius:8px;padding:9px;font-size:16px;user-select:text"><div style="display:flex;gap:10px"><button class="pill" id="tm" style="background:#25d366;color:#fff;flex:1">WhatsApp</button><button class="pill" id="tcall" style="background:#007aff;color:#fff;flex:1">Incoming call</button></div><button class="pill" id="tig" style="background:linear-gradient(45deg,#f09433,#dc2743,#bc1888);color:#fff">Instagram (random activity)</button><div style="display:flex;gap:8px"><button class="pill" id="tgn" style="flex:1;background:#ea4335;color:#fff">Newsletter</button><button class="pill" id="tgr" style="flex:1;background:#34a853;color:#fff">Receipt</button><button class="pill" id="tgw" style="flex:1;background:#4285f4;color:#fff">Work</button></div><button class="pill" id="tr" style="background:#eee">Reset chats & recents</button></div>`)+`</div>`;
  const q=s=>b.querySelector(s);q('#bk').onclick=()=>{b.innerHTML='';APPS.settings(b)};
  b.querySelectorAll('[data-sw]').forEach(e=>e.onclick=()=>{e.classList.toggle('on');CFG[e.dataset.sw]=e.classList.contains('on');sv();applyUI();fit();autoLoop()});
  b.querySelectorAll('[data-rg]').forEach(e=>e.oninput=()=>{CFG[e.dataset.rg]=+e.value;q('#v_'+e.dataset.rg).textContent=e.value;sv();autoLoop()});
  b.querySelectorAll('[data-mode]').forEach(e=>e.onclick=()=>{CFG.mode=e.dataset.mode;sv();fit();b.innerHTML='';fhPanel(b)});
  q('#hlp').onclick=()=>APPS.help(b,'help',()=>{b.innerHTML='';fhPanel(b)});
+ q('#shk').onchange=e=>{CFG.shk=e.target.value;sv()};q('#shc').onchange=e=>{CFG.shc=e.target.value;sv()};
+ q('#shtest').onclick=()=>shakeFire();
+ b.querySelector('[data-sw=shake]').addEventListener('click',()=>{CFG.shake?shakeStart(true):shakeStop()});
  q('#tm').onclick=()=>{const id=q('#tc').value,x=q('#tx').value.trim();setTimeout(()=>fakeMsg(id,x),5000)};
  q('#tcall').onclick=()=>{const id=q('#tc').value;setTimeout(()=>fakeCall(id),5000)};
  q('#tig').onclick=()=>setTimeout(()=>igFake(),5000);
@@ -703,6 +707,10 @@ APPS.help=(b,id,back)=>{
   ['Panel','Triple-tap the Dynamic Island area (or press Q on a computer). Pick when it arrives (Now to 10 min), who it is from, then tap Call, WhatsApp or SMS. Your last choices are remembered.'],
   ['Keyboard','On a computer: C fires a call, M a WhatsApp message and S an SMS, using the delay from the panel. Press a number first (1 for the first contact, 2 for the second…) to pick who it is from.'],
   ['Links','Open the page with #call=mom, #msg=alex&text=hello or #sms=laura at the end. Add &in=30 for seconds or &in=10m for minutes. Use random instead of a name for anyone. Bookmark these or use them in iPhone Shortcuts.']])+
+ card('Shake to trigger',[
+  ['Set it up','Settings → Fhone Simulator → Shake to trigger. Turn it on, then choose the action (call, WhatsApp or SMS), who it is from, and how many seconds later it arrives.'],
+  ['Use it','Shake the phone about 3 times. The call or message arrives after your delay, so you can shake discreetly and let it ring a moment later. Raise Sensitivity if it does not react, lower it if it triggers when you walk.'],
+  ['iPhone and computers','iPhone asks for motion access when you turn it on, and again after each reload of the page. A computer has no shake: use the Test button.']])+
  card('Simulating a day',[
   ['Random mode','In Settings → Fhone Simulator, turn on “Random calls & messages”. Set how often something happens and the mix of messages versus calls.'],
   ['Trigger now','Pick a contact, optionally type the message text, then tap WhatsApp or Incoming call. It arrives in 5 seconds, which gives you time to lock the phone or leave the app.'],
@@ -1498,6 +1506,40 @@ addEventListener('keydown',e=>{
   if(e.metaKey||e.ctrlKey||e.altKey)return;
   if(e.key.toLowerCase()==='w')SWO?closeSwitcher():openSwitcher();
 });
+
+/* ================= SHAKE TO TRIGGER ================= */
+const SHK={on:false,t:[],last:0,cool:0};
+function shakeFire(){qfire(CFG.shk||'call',CFG.shc||'','',CFG.shd);vib(80)}
+function shakeMotion(e){
+  const a=e.accelerationIncludingGravity;if(!a)return;
+  const n=Date.now(),d=Math.abs(Math.hypot(a.x||0,a.y||0,a.z||0)-9.8);
+  if(d>24-3*CFG.shs&&n-SHK.last>140){
+    SHK.last=n;SHK.t.push(n);SHK.t=SHK.t.filter(x=>n-x<1100);
+    if(SHK.t.length>=3&&n>SHK.cool){SHK.t=[];SHK.cool=n+4000;shakeFire()}
+  }
+}
+function shakeDenied(){
+  CFG.shake=false;sv();const e=document.querySelector('[data-sw=shake]');if(e)e.classList.remove('on');
+  toast('<span>📳 Motion access was not allowed, so shake is off.</span>',3500);
+}
+function shakeStart(ask,quiet){
+  if(SHK.on)return;const D=window.DeviceMotionEvent;
+  if(!D){CFG.shake=false;sv();toast('<span>📳 This browser has no motion sensors.</span>',3000);return}
+  const ok=()=>{if(SHK.on)return;SHK.on=true;addEventListener('devicemotion',shakeMotion);if(!quiet)toast('<span>📳 Shake is on. Shake 3 times to trigger.</span>',2500)};
+  if(typeof D.requestPermission==='function'){
+    if(!ask)return;
+    D.requestPermission().then(r=>r==='granted'?ok():shakeDenied()).catch(shakeDenied);
+  }else ok();
+}
+function shakeStop(){SHK.on=false;removeEventListener('devicemotion',shakeMotion)}
+/* iPhone only grants motion access from a tap, so after a reload we ask on the first touch */
+(function shakeBoot(){
+  if(!CFG.shake)return;const D=window.DeviceMotionEvent;if(!D)return;
+  if(typeof D.requestPermission==='function'){
+    const f=()=>{removeEventListener('touchend',f,true);removeEventListener('click',f,true);shakeStart(true,true)};
+    addEventListener('touchend',f,true);addEventListener('click',f,true);
+  }else shakeStart(false,true);
+})();
 
 /* ---------- boot ---------- */
 tick();
