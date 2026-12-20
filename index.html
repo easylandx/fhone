@@ -1742,6 +1742,14 @@ function shakeStop(){SHK.on=false;removeEventListener('devicemotion',shakeMotion
 
 /* ---------- boot ---------- */
 tick();
+
+/* ---------- invite via WhatsApp (Settings + Help) ----------
+   A plain <a> link to the wa.me universal link: a real tap on it hands straight off to the WhatsApp app.
+   Glyph = the OFFICIAL file from Meta's WhatsApp brand resources, saved unchanged as icons/whatsapp-glyph.svg */
+const WA_URL='https://wa.me/?text='+encodeURIComponent('Try fhone, the iPhone simulator: https://easylandx.github.io/fhone/');
+const waRow=id=>`<a id="${id}" href="${WA_URL}" target="_blank" rel="noopener" style="margin:0 16px 22px;background:#fff;border-radius:12px;padding:10px 16px;display:flex;gap:12px;align-items:center;cursor:pointer;text-decoration:none;color:#000"><img src="/fhone/icons/whatsapp-glyph.svg" width="30" height="30" alt="" onerror="this.style.display='none'"><span style="flex:1;font-size:17px">Invite friends</span><span class="grey" style="font-size:15px">WhatsApp</span>${svgI.chev}</a>`;
+{const _s2=APPS.settings;APPS.settings=(b)=>{_s2(b);const r=b.querySelector('#fhrow');if(r)r.insertAdjacentHTML('afterend',waRow('warow'))}}
+{const _h2=APPS.help;APPS.help=(b,id,back)=>{_h2(b,id,back);const sc=b.querySelector('[style*="overflow:auto"]');if(sc&&sc.firstElementChild)sc.firstElementChild.insertAdjacentHTML('afterend',waRow('wahelp'))}}
 </script>
 <script>
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){addEventListener('load',()=>navigator.serviceWorker.register('/fhone/sw.js',{scope:'/fhone/'}).catch(()=>{}))}
