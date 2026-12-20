@@ -14,7 +14,8 @@ Why it will not mix with the main site
 Files: index.html, manifest.webmanifest, sw.js, og.png (1200x630), favicon.ico, icons/
 After updating the app, bump CACHE in sw.js (fhone-v1 -> fhone-v2).
 
-WhatsApp invite rows (Settings and Help)
+WhatsApp invite (Settings row, Help row, and a button beside the phone on desktop)
 - Save Meta's official WhatsApp glyph, unchanged, as icons/whatsapp-glyph.svg
   (download it from Meta's WhatsApp brand resources page). Until the file is there the rows show text only.
-- The rows are plain links to https://wa.me/?text=... (prefilled message with the fhone link).
+- All invite links use whatsapp://send?text=... (opens the WhatsApp app directly, no web page in between).
+  If WhatsApp is not installed on the device, the link does nothing.
