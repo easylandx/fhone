@@ -502,6 +502,109 @@ APPS.messenger=(b)=>{
 
 APPS.generic=(b,id)=>{b.innerHTML=`<div style="margin:auto;text-align:center;color:#8e8e93">${NAMES[id]||id}<br>Coming soon</div>`};
 
+/* ================= FHONE DAILY LIFE: calls, WhatsApp, simulator settings ================= */
+const st_=document.createElement('style');st_.textContent=`#fcall{position:absolute;inset:0;z-index:85;display:none;flex-direction:column;align-items:center;padding-top:110px;color:#fff;background:linear-gradient(#4a5568,#1a202c)}#nb{position:absolute;top:52px;left:10px;right:10px;z-index:210;background:rgba(235,235,240,.96);color:#000;border-radius:24px;padding:12px;display:flex;gap:10px;align-items:center;transform:translateY(-170px);transition:transform .4s;box-shadow:0 6px 24px rgba(0,0,0,.3);cursor:pointer}#nb.show{transform:none}.cg{color:#fff;font-size:12px;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer}.cg i{font-style:normal;width:66px;height:66px;border-radius:50%;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;font-size:24px}.cg.on i{background:#fff;color:#000}`;document.head.appendChild(st_);
+const rnd=a=>a[Math.floor(Math.random()*a.length)],hm=()=>{const d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())};
+const CFG=Object.assign({auto:false,every:2,mix:60,ring:.6,voice:true,rate:1,pitch:1,ans:5,vib:true,wasnd:true},store.get('fhcfg',{}));
+const sv=()=>store.set('fhcfg',CFG);
+const CT=[
+{id:'mom',n:'Mom',num:'+34 600 112 233',c:'#e8896b',p:1.3,r:['Hi sweetheart, are you coming for dinner?','Call me when you can ❤️','Did you eat something today?'],s:['Hello dear, how are you?','Are you coming for dinner tonight?','Do not forget your jacket, it is cold.'],m:['Are you coming for lunch on Sunday?','Call me when you are free ❤️','Did you see the photos I sent?']},
+{id:'alex',n:'Alex',num:'+34 611 220 330',c:'#34b7f1',p:.8,r:['haha nice 😂','On my way!','Are we still on for tonight?'],s:['Hey, what is up? Got a minute?','Man, you will not believe what happened.','Let us grab a coffee later.'],m:['bro look at this 😂😂','Are you free tonight?','Did you watch the game?']},
+{id:'laura',n:'Laura',num:'+34 622 330 441',c:'#af52de',p:1.5,r:['Perfect, thanks!','Ok see you tomorrow 😊','Sending it now'],s:['Hi! Sorry to call, quick question.','Are you free this afternoon?','I will send you the details by message.'],m:['Hi! Are you free to talk later?','I just sent you the document 📎','Good morning ☀️']},
+{id:'work',n:'Work team',num:'+34 633 440 552',c:'#25d366',p:1,r:['👍','Noted, thanks','Let us sync after lunch'],s:['Hello, are you joining the meeting?','We need your approval on the report.','Can you hear me well?'],m:['Reminder: stand-up at 10','Meeting moved to 4pm','Please review the report when you can']},
+{id:'spam',n:'',num:'+34 912 345 678',c:'#8e8e93',p:1,r:[],s:['Hello, this is about your car warranty.','Am I speaking with the phone owner?'],m:[]}];
+const byId=id=>CT.find(c=>c.id===id)||CT[0];
+let CH=store.get('fhch',null)||{mom:{u:2,m:[{f:'t',x:'Dinner at 9?',t:'09:30'}]},alex:{u:1,m:[{f:'t',x:'😂😂😂',t:'09:12'}]},laura:{u:0,m:[{f:'t',x:'Thanks! See you tomorrow',t:'Yesterday'}]},work:{u:2,m:[{f:'t',x:'Reminder: stand-up at 10',t:'08:55'}]}};
+const svC=()=>store.set('fhch',CH),unread=()=>Object.values(CH).reduce((a,c)=>a+c.u,0);
+const badges=()=>{BADGES.whatsapp=unread();buildHome()};badges();
+const vib=p=>{if(CFG.vib&&navigator.vibrate)navigator.vibrate(p)};
+/* sound */
+const ctx=()=>{actx=actx||new(window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();return actx};
+function tn(f,t,d,v,ty='sine',h){const c=ctx(),o=c.createOscillator(),g=c.createGain();o.type=ty;o.frequency.value=f;o.connect(g);g.connect(c.destination);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.01);if(h)g.gain.setValueAtTime(v,t+d-.05);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.start(t);o.stop(t+d+.05)}
+const ring=()=>{const t=ctx().currentTime,v=CFG.ring*.4;[[0,1319],[.15,1568],[.3,1319],[.45,1568],[.6,1760],[.95,1319],[1.1,1568],[1.25,1319],[1.4,1568],[1.55,1760]].forEach(([d,f])=>{tn(f,t+d,.4,v);tn(f*2,t+d,.2,v/3,'triangle')})};
+const rback=()=>{const t=ctx().currentTime;[440,480].forEach(f=>tn(f,t,1.6,.1,'sine',1))};
+const ding=()=>{const t=ctx().currentTime;tn(1568,t,.3,.25);tn(2093,t+.12,.35,.25)};
+const DT={};[697,770,852,941].forEach((r,i)=>[1209,1336,1477].forEach((c,j)=>DT['123456789*0#'[i*3+j]]=[r,c]));
+const dtmf=k=>{const t=ctx().currentTime;(DT[k]||[]).forEach(f=>tn(f,t,.15,.08,'sine',1))};
+let spk=false,mute=false;
+const say=(t,c)=>{if(!CFG.voice||!window.speechSynthesis)return;const u=new SpeechSynthesisUtterance(t);u.rate=CFG.rate;u.pitch=Math.min(2,CFG.pitch*((c&&c.p)||1));u.lang='en-US';u.volume=spk?1:.7;speechSynthesis.speak(u)};
+/* banner */
+const nb=document.createElement('div');nb.id='nb';$('#screen').appendChild(nb);let nbt,nbGo;
+function banner(ic,title,txt,go){nb.innerHTML=`<div style="width:38px;height:38px;border-radius:9px;overflow:hidden;flex:none;position:relative">${ic}</div><div style="min-width:0"><b style="font-size:15px">${esc(title)}</b><div style="font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(txt)}</div></div>`;nbGo=go;nb.classList.add('show');clearTimeout(nbt);nbt=setTimeout(()=>nb.classList.remove('show'),4500)}
+nb.onclick=()=>{nb.classList.remove('show');nbGo&&nbGo()};
+/* calls */
+const PH='M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25c1.1.37 2.3.57 3.6.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.3.2 2.5.57 3.6a1 1 0 0 1-.25 1z';
+const phb=(bg,id,rot)=>`<div id="${id}" style="width:74px;height:74px;border-radius:50%;background:${bg};display:flex;align-items:center;justify-content:center;cursor:pointer"><svg width="34" height="34" viewBox="0 0 24 24" fill="#fff" style="transform:rotate(${rot}deg)"><path d="${PH}"/></svg></div>`;
+let CALL=null,rt,vt,tt2;const fc=document.createElement('div');fc.id='fcall';$('#screen').appendChild(fc);
+const dialC=num=>{const d=num.replace(/\D/g,'');return CT.find(c=>c.n&&c.num.replace(/\D/g,'').endsWith(d)&&d.length>5)||{id:'dial',n:'',num,c:'#8e8e93',p:1,s:['Hello?','Who is this?','Sorry, I think you dialed the wrong number.']}};
+const who=(id,num)=>id==='dial'?dialC(num):byId(id);
+function startCall(c,dir){if(CALL)return;CALL={c,dir,st:dir==='in'?'in':'out'};const sb=$('#status');CALL.sd=sb.classList.contains('dark');sb.classList.remove('dark');$('#homebar').classList.remove('dark');spk=mute=false;draw();
+ if(dir==='in'){ring();vib([600,300,600]);rt=setInterval(()=>{ring();vib([600,300,600])},2800);CALL.miss=setTimeout(()=>endCall('miss'),24000)}
+ else{rback();rt=setInterval(rback,4000);CALL.ans=setTimeout(connect,CFG.ans*1000)}}
+function connect(){clearInterval(rt);clearTimeout(CALL.miss);clearTimeout(CALL.ans);CALL.st='on';CALL.t0=Date.now();draw();const c=CALL.c;say(CALL.dir==='out'?'Hello?':rnd(c.s),c);vt=setInterval(()=>say(rnd(c.s),c),9000);tt2=setInterval(()=>{const e=$('#ct');if(e){const s=Math.floor((Date.now()-CALL.t0)/1000);e.textContent=pad(Math.floor(s/60))+':'+pad(s%60)}},1000)}
+function endCall(k){if(!CALL)return;clearInterval(rt);clearInterval(vt);clearInterval(tt2);clearTimeout(CALL.miss);clearTimeout(CALL.ans);speechSynthesis&&speechSynthesis.cancel();const c=CALL.c,t=ctx().currentTime;tn(480,t,.25,.15,'sine',1);
+ const R=store.get('fhrec',[]);R.push({id:c.id,num:c.num,k:k||CALL.dir,t:hm()});store.set('fhrec',R.slice(-40));
+ $('#status').classList.toggle('dark',CALL.sd);CALL=null;draw();
+ if(k==='miss'){BADGES.phone=(BADGES.phone||0)+1;buildHome();vib([200,100,200]);banner(ICONS.phone(),'Missed call',c.n||c.num,()=>unlock())}}
+function draw(){if(!CALL){fc.style.display='none';return}const {c,st}=CALL,sec=CALL.t0?Math.floor((Date.now()-CALL.t0)/1000):0;fc.style.display='flex';
+ const sub=st==='in'?'mobile':st==='out'?'calling…':pad(Math.floor(sec/60))+':'+pad(sec%60);
+ const g=[['mute','🎙',mute],['keypad','⌗',0],['speaker','🔊',spk],['add call','＋',0],['FaceTime','📹',0],['contacts','👤',0]];
+ fc.innerHTML=`<div style="width:90px;height:90px;border-radius:50%;background:${c.c};display:flex;align-items:center;justify-content:center;font-size:38px;margin-bottom:14px">${esc((c.n||'?')[0])}</div><div style="font-size:34px;font-weight:300">${esc(c.n||c.num)}</div><div id="ct" style="margin-top:6px;font-size:18px;opacity:.75">${sub}</div>`+
+ (st==='in'?`<div style="margin-top:auto;margin-bottom:90px;width:100%;display:flex;justify-content:space-around;padding:0 40px">${phb('#ff3b30','dec',135)}${phb('#34c759','acc',0)}</div>`:
+ `<div style="display:grid;grid-template-columns:repeat(3,70px);gap:22px 30px;margin-top:60px">${g.map(x=>`<div class="cg ${x[2]?'on':''}" data-g="${x[0]}"><i>${x[1]}</i>${x[0]}</div>`).join('')}</div><div style="margin-top:auto;margin-bottom:90px">${phb('#ff3b30','end',135)}</div>`);
+ const q=s=>fc.querySelector(s);q('#dec')&&(q('#dec').onclick=()=>endCall('dec'));q('#acc')&&(q('#acc').onclick=()=>{clearInterval(rt);connect()});q('#end')&&(q('#end').onclick=()=>endCall());
+ fc.querySelectorAll('[data-g]').forEach(e=>e.onclick=()=>{if(e.dataset.g==='mute')mute=!mute;if(e.dataset.g==='speaker')spk=!spk;draw()})}
+/* WhatsApp */
+let WAO=null,WAR=null;const TY={};
+function msgIn(id,x){const c=byId(id),h=CH[id]=CH[id]||{u:0,m:[]};h.m.push({f:'t',x,t:hm()});const seen=current==='whatsapp'&&WAO===id&&!locked;if(!seen){h.u++;if(CFG.wasnd)ding();vib(120);banner(ICONS.whatsapp(),c.n,x,()=>goChat(id))}svC();badges();WAR&&WAR()}
+function goChat(id){const go=()=>{if(current==='whatsapp'){WAO=id;WAR&&WAR()}else{const w=!!current;if(w)closeApp();WAO=id;setTimeout(()=>openApp('whatsapp'),w?450:0)}};locked?unlock(go):go()}
+APPS.whatsapp=(b)=>{b.style.background='#fff';cleanup=()=>{WAR=null;WAO=null};
+ const tk=m=>m.f==='me'?`<span style="color:${m.s==='read'?'#34b7f1':'#8696a0'};font-size:12px"> ${m.s==='sent'?'✓':'✓✓'}</span>`:'';
+ function list(){b.innerHTML=`<div class="big" style="padding-top:62px">Chats</div><div style="flex:1;overflow:auto">${CT.filter(c=>c.n).map(c=>{const h=CH[c.id]||{u:0,m:[]},l=h.m[h.m.length-1]||{x:'',t:''};return `<div class="row" data-id="${c.id}" style="padding:10px 14px"><div style="width:52px;height:52px;border-radius:50%;background:${c.c};color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px;flex:none">${c.n[0]}</div><div style="flex:1;min-width:0"><div style="display:flex;justify-content:space-between"><b>${c.n}</b><span style="font-size:13px;color:${h.u?'#25d366':'#8e8e93'}">${l.t}</span></div><div style="display:flex;justify-content:space-between;color:#8e8e93;font-size:15px"><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${l.f==='me'?'✓ ':''}${esc(l.x)}</span>${h.u?`<span style="background:#25d366;color:#fff;border-radius:50%;min-width:20px;height:20px;font-size:12px;display:flex;align-items:center;justify-content:center">${h.u}</span>`:''}</div></div></div>`}).join('')}</div>`;
+  b.querySelectorAll('[data-id]').forEach(e=>e.onclick=()=>{WAO=e.dataset.id;CH[WAO].u=0;svC();badges();render()})}
+ function chat(){const c=byId(WAO),h=CH[WAO]=CH[WAO]||{u:0,m:[]};if(h.u){h.u=0;svC();badges()}const old=b.querySelector('#ti'),kv=old?old.value:'';
+  b.innerHTML=`<div style="background:#f6f6f6;padding:56px 12px 8px;display:flex;align-items:center;gap:10px;border-bottom:.5px solid #ddd;flex:none"><span id="bk" style="cursor:pointer;padding:4px 6px">${svgI.back}</span><div style="width:38px;height:38px;border-radius:50%;background:${c.c};color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600">${c.n[0]}</div><div style="flex:1;line-height:1.2"><b>${c.n}</b><div style="font-size:12px;color:#8e8e93">${TY[WAO]?'typing…':'online'}</div></div><span id="cl" style="font-size:22px;cursor:pointer">📞</span></div><div id="ms" style="flex:1;overflow:auto;background:#efeae2;padding:10px 0;display:flex;flex-direction:column">${h.m.map(m=>`<div class="bubble ${m.f==='me'?'me':'them'}" style="background:${m.f==='me'?'#d9fdd3':'#fff'};color:#000">${esc(m.x)}<span style="font-size:11px;color:#667781;margin-left:8px;float:right;margin-top:6px">${m.t}${tk(m)}</span></div>`).join('')}</div><div style="display:flex;gap:8px;padding:8px 10px 30px;background:#f6f6f6;flex:none"><input id="ti" placeholder="Message" style="flex:1;background:#fff;border-radius:20px;padding:10px 14px;font-size:16px;border:1px solid #ddd"><button id="sd" style="width:42px;border-radius:50%;border:none;background:#25d366;color:#fff;font-size:18px">➤</button></div>`;
+  const ti=b.querySelector('#ti'),ms=b.querySelector('#ms');ms.scrollTop=1e6;ti.value=kv;if(old)ti.focus();
+  b.querySelector('#bk').onclick=()=>{WAO=null;render()};b.querySelector('#cl').onclick=()=>startCall(c,'out');
+  const send=()=>{const x=ti.value.trim();if(!x)return;ti.value='';const m={f:'me',x,t:hm(),s:'sent'};h.m.push(m);svC();render();setTimeout(()=>{m.s='deliv';svC();WAR&&WAR()},700);setTimeout(()=>{m.s='read';svC();WAR&&WAR()},1800);const id=WAO;TY[id]=1;setTimeout(()=>{TY[id]=0;if(c.r.length)msgIn(id,rnd(c.r));else WAR&&WAR()},2500+Math.random()*2500)};
+  b.querySelector('#sd').onclick=send;ti.onkeydown=e=>{if(e.key==='Enter')send()}}
+ function render(){WAO?chat():list()}WAR=render;render()};
+/* Phone app */
+APPS.phone=(b)=>{let tab='keypad',num='';BADGES.phone=0;buildHome();
+ const T=()=>`<div class="tabbar">${[['recents','Recents','⏱'],['keypad','Keypad','⌗'],['contacts','Contacts','👤']].map(([k,l,i])=>`<div data-t="${k}" class="${tab===k?'on':''}"><span style="font-size:22px">${i}</span>${l}</div>`).join('')}</div>`;
+ const row=(c,sub,col)=>`<div class="row" data-id="${c.id}" data-n="${esc(c.num)}"><div style="width:40px;height:40px;border-radius:50%;background:${c.c};color:#fff;display:flex;align-items:center;justify-content:center;flex:none">${esc((c.n||'?')[0])}</div><div style="flex:1"><b style="color:${col||'#000'}">${esc(c.n||c.num)}</b><div class="grey" style="font-size:13px">${sub}</div></div></div>`;
+ function render(){let h='';
+  if(tab==='keypad')h=`<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:56px 0 16px"><div style="height:56px;font-size:36px;font-weight:300;display:flex;align-items:center">${esc(num)}${num?'<span id="del" style="margin-left:14px;font-size:22px;color:#8e8e93;cursor:pointer">⌫</span>':''}</div><div class="kp">${[['1',''],['2','ABC'],['3','DEF'],['4','GHI'],['5','JKL'],['6','MNO'],['7','PQRS'],['8','TUV'],['9','WXYZ'],['*',''],['0','+'],['#','']].map(([n,l])=>`<button data-k="${n}">${n}<small>${l||'&nbsp;'}</small></button>`).join('')}</div><div style="margin-top:14px">${phb('#34c759','call',0)}</div></div>`;
+  else if(tab==='recents')h=`<div class="big" style="padding-top:62px">Recents</div><div style="flex:1;overflow:auto">${store.get('fhrec',[]).slice().reverse().map(r=>{const c=who(r.id,r.num);return row(c,({out:'outgoing',in:'incoming',miss:'missed',dec:'declined'})[r.k]+' · '+r.t,r.k==='miss'||r.k==='dec'?'#ff3b30':'')}).join('')||'<div class="grey" style="text-align:center;margin-top:40px">No recent calls</div>'}</div>`;
+  else h=`<div class="big" style="padding-top:62px">Contacts</div><div style="flex:1;overflow:auto">${CT.filter(c=>c.n).map(c=>row(c,c.num)).join('')}</div>`;
+  b.innerHTML=h+T();
+  b.querySelectorAll('[data-t]').forEach(e=>e.onclick=()=>{tab=e.dataset.t;render()});
+  b.querySelectorAll('[data-k]').forEach(k=>k.onclick=()=>{if(num.length<15){num+=k.dataset.k;dtmf(k.dataset.k);render()}});
+  const d=b.querySelector('#del');if(d)d.onclick=()=>{num=num.slice(0,-1);render()};
+  const cl=b.querySelector('#call');if(cl)cl.onclick=()=>{if(num)startCall(dialC(num),'out')};
+  b.querySelectorAll('.row[data-id]').forEach(e=>e.onclick=()=>startCall(who(e.dataset.id,e.dataset.n),'out'))}
+ render()};
+/* Simulator settings */
+let AT;const fakeCall=id=>startCall(id?byId(id):rnd(CT),'in'),fakeMsg=(id,x)=>{const c=id?byId(id):rnd(CT.filter(c=>c.m.length));msgIn(c.id,x||rnd(c.m.length?c.m:['Hi!']))};
+function autoLoop(){clearTimeout(AT);if(!CFG.auto)return;AT=setTimeout(()=>{if(!CALL){Math.random()*100<CFG.mix?fakeMsg():fakeCall()}autoLoop()},CFG.every*60000*(.5+Math.random()))}
+function fhPanel(b){b.style.background='#f2f2f7';
+ const sw=(k,l)=>`<div class="row" style="padding:10px 16px;cursor:default"><span style="flex:1">${l}</span><div class="sw ${CFG[k]?'on':''}" data-sw="${k}"></div></div>`;
+ const rg=(k,l,a,z,s)=>`<div class="row" style="padding:10px 16px;cursor:default"><span style="width:118px;font-size:15px">${l}</span><input type="range" data-rg="${k}" min="${a}" max="${z}" step="${s}" value="${CFG[k]}" style="flex:1"><span id="v_${k}" style="width:36px;text-align:right;color:#8e8e93">${CFG[k]}</span></div>`;
+ const card=(t,h)=>`<div style="color:#6d6d72;font-size:13px;padding:0 32px 6px;text-transform:uppercase">${t}</div><div style="background:#fff;border-radius:12px;margin:0 16px 22px;overflow:hidden">${h}</div>`;
+ b.innerHTML=`<div class="navbar" style="min-height:60px"><span id="bk" style="cursor:pointer;color:#007aff;display:flex;gap:6px;align-items:center">${svgI.back} Settings</span></div><div class="big">Fhone</div><div style="flex:1;overflow:auto">`+
+ card('Life simulation',sw('auto','Random calls & messages')+rg('every','Every (min)',1,10,1)+rg('mix','% messages',0,100,10))+
+ card('Calls',rg('ring','Ringtone volume',0,1,.1)+sw('voice','Voice answers')+rg('rate','Voice speed',.6,1.6,.1)+rg('pitch','Voice pitch',.5,1.8,.1)+rg('ans','Answers after (s)',2,15,1)+sw('vib','Vibration'))+
+ card('WhatsApp',sw('wasnd','Notification sound'))+
+ card('Trigger now (arrives in 5 s)',`<div style="padding:12px 16px;display:flex;flex-direction:column;gap:10px"><select id="tc" style="padding:9px;font-size:16px;border:1px solid #ddd;border-radius:8px;background:#fff">${CT.map(c=>`<option value="${c.id}">${c.n||'Unknown number'}</option>`).join('')}</select><input id="tx" placeholder="Message text (empty = random)" style="border:1px solid #ddd;border-radius:8px;padding:9px;font-size:16px;user-select:text"><div style="display:flex;gap:10px"><button class="pill" id="tm" style="background:#25d366;color:#fff;flex:1">WhatsApp</button><button class="pill" id="tcall" style="background:#007aff;color:#fff;flex:1">Incoming call</button></div><button class="pill" id="tr" style="background:#eee">Reset chats & recents</button></div>`)+`</div>`;
+ const q=s=>b.querySelector(s);q('#bk').onclick=()=>{b.innerHTML='';APPS.settings(b)};
+ b.querySelectorAll('[data-sw]').forEach(e=>e.onclick=()=>{e.classList.toggle('on');CFG[e.dataset.sw]=e.classList.contains('on');sv();autoLoop()});
+ b.querySelectorAll('[data-rg]').forEach(e=>e.oninput=()=>{CFG[e.dataset.rg]=+e.value;q('#v_'+e.dataset.rg).textContent=e.value;sv();autoLoop()});
+ q('#tm').onclick=()=>{const id=q('#tc').value,x=q('#tx').value.trim();setTimeout(()=>fakeMsg(id,x),5000)};
+ q('#tcall').onclick=()=>{const id=q('#tc').value;setTimeout(()=>fakeCall(id),5000)};
+ q('#tr').onclick=()=>{localStorage.removeItem('fhch');localStorage.removeItem('fhrec');location.reload()}}
+const _set=APPS.settings;APPS.settings=(b)=>{_set(b);const sc=b.querySelector('[style*="overflow:auto"]');if(sc){sc.insertAdjacentHTML('afterbegin',`<div id="fhrow" style="margin:0 16px 22px;background:#fff;border-radius:12px;padding:10px 16px;display:flex;gap:12px;align-items:center;cursor:pointer">${ico('#34c759','<svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><path d="'+PH+'"/></svg>')}<span style="flex:1;font-size:17px">Fhone Simulator</span>${svgI.chev}</div>`);sc.querySelector('#fhrow').onclick=()=>fhPanel(b)}};
+autoLoop();
+
 /* ---------- boot ---------- */
 tick();
 </script>
