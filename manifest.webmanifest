@@ -2,7 +2,7 @@
   "id": "/fhone/",
   "name": "fhone",
   "short_name": "fhone",
-  "description": "A phone in your browser: home screen, apps, calls, WhatsApp, Stocks and more.",
+  "description": "A realistic iPhone simulator. Unlock it, open apps, make and receive calls, send messages and take photos.",
   "start_url": "/fhone/?source=pwa",
   "scope": "/fhone/",
   "display": "standalone",
