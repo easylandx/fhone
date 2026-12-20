@@ -104,6 +104,10 @@ input,textarea{font-family:inherit;user-select:text;outline:none;border:none}
 .kp button:active{background:#b9b9bf}
 .cbtn{width:76px;height:76px;border-radius:50%;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center}
 .pill{border:none;border-radius:20px;padding:6px 14px;font-size:15px;cursor:pointer}
+/* desktop-only invite button, outside the phone (hidden on touch devices and narrow windows) */
+#waDesk{display:none;position:fixed;right:24px;bottom:24px;z-index:200;align-items:center;gap:10px;padding:10px 18px 10px 12px;border-radius:999px;background:#fff;color:#111;text-decoration:none;font-size:15px;font-weight:600;box-shadow:0 6px 24px rgba(0,0,0,.35);transition:transform .15s,box-shadow .15s}
+#waDesk:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(0,0,0,.45)}
+@media (min-width:900px) and (hover:hover) and (pointer:fine){#waDesk{display:flex}}
 </style>
 <style id="fhmode">
 html,body{position:fixed;top:0;left:0;right:0;bottom:0;width:auto;height:auto}
@@ -152,6 +156,7 @@ html,body{position:fixed;top:0;left:0;right:0;bottom:0;width:auto;height:auto}
   <div class="toast" id="toast"></div>
 </div></div></div></div>
 
+<a id="waDesk" aria-label="Invite friends on WhatsApp"><img src="/fhone/icons/whatsapp-glyph.svg" width="28" height="28" alt="" onerror="this.style.display='none'"><span>Invite friends</span></a>
 <script>
 const $=s=>document.querySelector(s);
 const pad=n=>String(n).padStart(2,'0');
@@ -1744,10 +1749,11 @@ function shakeStop(){SHK.on=false;removeEventListener('devicemotion',shakeMotion
 tick();
 
 /* ---------- invite via WhatsApp (Settings + Help) ----------
-   A plain <a> link to the wa.me universal link: a real tap on it hands straight off to the WhatsApp app.
+   A plain <a> link to WhatsApp's app scheme (whatsapp://send): it skips the wa.me web page and opens the app straight on its contact picker.
    Glyph = the OFFICIAL file from Meta's WhatsApp brand resources, saved unchanged as icons/whatsapp-glyph.svg */
-const WA_URL='https://wa.me/?text='+encodeURIComponent('Try fhone, the iPhone simulator: https://easylandx.github.io/fhone/');
-const waRow=id=>`<a id="${id}" href="${WA_URL}" target="_blank" rel="noopener" style="margin:0 16px 22px;background:#fff;border-radius:12px;padding:10px 16px;display:flex;gap:12px;align-items:center;cursor:pointer;text-decoration:none;color:#000"><img src="/fhone/icons/whatsapp-glyph.svg" width="30" height="30" alt="" onerror="this.style.display='none'"><span style="flex:1;font-size:17px">Invite friends</span><span class="grey" style="font-size:15px">WhatsApp</span>${svgI.chev}</a>`;
+const WA_URL='whatsapp://send?text='+encodeURIComponent('Try fhone, the iPhone simulator: https://easylandx.github.io/fhone/');
+{const a=document.getElementById('waDesk');if(a)a.href=WA_URL}
+const waRow=id=>`<a id="${id}" href="${WA_URL}" style="margin:0 16px 22px;background:#fff;border-radius:12px;padding:10px 16px;display:flex;gap:12px;align-items:center;cursor:pointer;text-decoration:none;color:#000"><img src="/fhone/icons/whatsapp-glyph.svg" width="30" height="30" alt="" onerror="this.style.display='none'"><span style="flex:1;font-size:17px">Invite friends</span><span class="grey" style="font-size:15px">WhatsApp</span>${svgI.chev}</a>`;
 {const _s2=APPS.settings;APPS.settings=(b)=>{_s2(b);const r=b.querySelector('#fhrow');if(r)r.insertAdjacentHTML('afterend',waRow('warow'))}}
 {const _h2=APPS.help;APPS.help=(b,id,back)=>{_h2(b,id,back);const sc=b.querySelector('[style*="overflow:auto"]');if(sc&&sc.firstElementChild)sc.firstElementChild.insertAdjacentHTML('afterend',waRow('wahelp'))}}
 </script>
