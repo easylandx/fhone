@@ -1536,25 +1536,18 @@ function fhPanel(b){b.style.background='#f2f2f7';
  const rg=(k,l,a,z,s)=>`<div class="row" style="padding:10px 16px;cursor:default"><span style="width:118px;font-size:15px">${l}</span><input type="range" data-rg="${k}" min="${a}" max="${z}" step="${s}" value="${CFG[k]}" style="flex:1"><span id="v_${k}" style="width:36px;text-align:right;color:#8e8e93">${CFG[k]}</span></div>`;
  const card=(t,h)=>`<div style="color:#6d6d72;font-size:13px;padding:0 32px 6px;text-transform:uppercase">${t}</div><div style="background:#fff;border-radius:12px;margin:0 16px 22px;overflow:hidden">${h}</div>`;
  b.innerHTML=`<div class="navbar" style="min-height:60px"><span id="bk" style="cursor:pointer;color:#007aff;display:flex;gap:6px;align-items:center">${svgI.back} Settings</span></div><div class="big">fhone</div><div style="flex:1;overflow:auto">`+
+ `<div id="odir" style="margin:0 16px 22px;background:#fff;border-radius:12px;padding:14px 16px;display:flex;justify-content:space-between;cursor:pointer;font-size:17px"><span>Open Director (calls & WhatsApp)</span>${svgI.chev}</div>`+
  `<div id="hlp" style="margin:0 16px 22px;background:#fff;border-radius:12px;padding:10px 16px;display:flex;gap:12px;align-items:center;cursor:pointer">${ico('#0a84ff','<span style="color:#fff;font-weight:700;font-size:18px">?</span>')}<span style="flex:1;font-size:17px">How fhone works</span>${svgI.chev}</div>`+
  card('Display',`<div style="padding:12px 16px;display:flex;gap:8px">${['auto','phone','mockup'].map(m=>`<button class="pill" data-mode="${m}" style="flex:1;text-transform:capitalize;background:${CFG.mode===m?'#007aff':'#eee'};color:${CFG.mode===m?'#fff':'#000'}">${m}</button>`).join('')}</div>`+sw('sbfade','Fade behind status bar')+sw('fill','Fill bottom edge (try if a black bar shows)')+`<div style="padding:4px 16px 12px;font-size:13px;color:#6d6d72;line-height:1.35">Auto: full screen on a phone, framed mockup on a computer. Phone mode hides the fake status bar and island so the real ones show. Double-tap the island area to lock.</div>`)+
- card('Life simulation',sw('auto','Random calls & messages')+rg('every','Every (min)',1,10,1)+rg('mix','% messages',0,100,10))+
- card('Calls',`<div class="row" style="padding:10px 16px;cursor:default"><span style="width:118px;font-size:15px">Call type</span><select data-kind style="flex:1;min-width:0;padding:8px;font-size:16px;border:1px solid #ddd;border-radius:8px;background:#fff">${kindOptions()}</select></div><div class="row" style="padding:10px 16px;cursor:default"><span style="width:118px;font-size:15px">Language</span><select data-clang style="flex:1;min-width:0;padding:8px;font-size:16px;border:1px solid #ddd;border-radius:8px;background:#fff">${langOptions()}</select></div>`+rg('ring','Ringtone volume',0,1,.1)+sw('voice','Voice answers')+rg('rate','Voice speed',.6,1.6,.1)+rg('pitch','Voice pitch',.5,1.8,.1)+rg('ans','Answers after (s)',2,15,1)+sw('vib','Vibration'))+
- card('WhatsApp',sw('wasnd','Notification sound'))+
  card('Instagram',sw('ig','Random likes, DMs & follows')+sw('igsnd','Notification sound'))+
  card('Gmail',sw('gm','Random emails')+sw('gmsnd','Notification sound'))+
- card('Shake to trigger',sw('shake','Shake to trigger')+`<div class="row" style="padding:10px 16px;cursor:default"><span style="width:118px;font-size:15px">Action</span><select id="shk" style="flex:1;padding:8px;font-size:16px;border:1px solid #ddd;border-radius:8px;background:#fff">${[['call','Incoming call'],['msg','WhatsApp message'],['sms','SMS']].map(([v,l])=>`<option value="${v}" ${CFG.shk===v?'selected':''}>${l}</option>`).join('')}</select></div><div class="row" style="padding:10px 16px;cursor:default"><span style="width:118px;font-size:15px">From</span><select id="shc" style="flex:1;padding:8px;font-size:16px;border:1px solid #ddd;border-radius:8px;background:#fff"><option value="">Random</option>${CT.filter(c=>c.n).map(c=>`<option value="${c.id}" ${CFG.shc===c.id?'selected':''}>${c.n}</option>`).join('')}</select></div>`+rg('shd','Delay (s)',0,10,1)+rg('shs','Sensitivity',1,5,1)+`<div style="padding:12px 16px"><button class="pill" id="shtest" style="background:#eee;width:100%">Test: simulate a shake</button><div style="margin-top:8px;font-size:13px;color:#6d6d72;line-height:1.35">Shake the phone 3 times. Higher sensitivity means a lighter shake. iPhone asks for motion access the first time. Works only while the page is open and the screen is on.</div></div>`)+
- card('Trigger now (arrives in 5 s)',`<div style="padding:12px 16px;display:flex;flex-direction:column;gap:10px"><select id="tc" style="padding:9px;font-size:16px;border:1px solid #ddd;border-radius:8px;background:#fff">${CT.map(c=>`<option value="${c.id}">${c.n||'Unknown number'}</option>`).join('')}</select><input id="tx" placeholder="Message text (empty = random)" style="border:1px solid #ddd;border-radius:8px;padding:9px;font-size:16px;user-select:text"><div style="display:flex;gap:10px"><button class="pill" id="tm" style="background:#25d366;color:#fff;flex:1">WhatsApp</button><button class="pill" id="tcall" style="background:#007aff;color:#fff;flex:1">Incoming call</button></div><button class="pill" id="tig" style="background:linear-gradient(45deg,#f09433,#dc2743,#bc1888);color:#fff">Instagram (random activity)</button><div style="display:flex;gap:8px"><button class="pill" id="tgn" style="flex:1;background:#ea4335;color:#fff">Newsletter</button><button class="pill" id="tgr" style="flex:1;background:#34a853;color:#fff">Receipt</button><button class="pill" id="tgw" style="flex:1;background:#4285f4;color:#fff">Work</button></div><button class="pill" id="tr" style="background:#eee">Reset chats & recents</button></div>`)+`</div>`;
- wireCallType(b);const q=s=>b.querySelector(s);q('#bk').onclick=()=>{b.innerHTML='';APPS.settings(b)};
+  card('Instagram & email, now (5 s)',`<div style="padding:12px 16px;display:flex;flex-direction:column;gap:10px"><button class="pill" id="tig" style="background:linear-gradient(45deg,#f09433,#dc2743,#bc1888);color:#fff">Instagram (random activity)</button><div style="display:flex;gap:8px"><button class="pill" id="tgn" style="flex:1;background:#ea4335;color:#fff">Newsletter</button><button class="pill" id="tgr" style="flex:1;background:#34a853;color:#fff">Receipt</button><button class="pill" id="tgw" style="flex:1;background:#4285f4;color:#fff">Work</button></div><button class="pill" id="tr" style="background:#eee">Reset chats & recents</button></div>`)+`</div>`;
+ const q=s=>b.querySelector(s);q('#bk').onclick=()=>{b.innerHTML='';APPS.settings(b)};
  b.querySelectorAll('[data-sw]').forEach(e=>e.onclick=()=>{e.classList.toggle('on');CFG[e.dataset.sw]=e.classList.contains('on');sv();applyUI();fit();autoLoop()});
  b.querySelectorAll('[data-rg]').forEach(e=>e.oninput=()=>{CFG[e.dataset.rg]=+e.value;q('#v_'+e.dataset.rg).textContent=e.value;sv();autoLoop()});
  b.querySelectorAll('[data-mode]').forEach(e=>e.onclick=()=>{CFG.mode=e.dataset.mode;sv();fit();b.innerHTML='';fhPanel(b)});
+ q('#odir').onclick=()=>{closeApp();setTimeout(()=>openApp('director'),450)};
  q('#hlp').onclick=()=>APPS.help(b,'help',()=>{b.innerHTML='';fhPanel(b)});
- q('#shk').onchange=e=>{CFG.shk=e.target.value;sv()};q('#shc').onchange=e=>{CFG.shc=e.target.value;sv()};
- q('#shtest').onclick=()=>shakeFire();
- b.querySelector('[data-sw=shake]').addEventListener('click',()=>{CFG.shake?shakeStart(true):shakeStop()});
- q('#tm').onclick=()=>{const id=q('#tc').value,x=q('#tx').value.trim();setTimeout(()=>fakeMsg(id,x),5000)};
- q('#tcall').onclick=()=>{const id=q('#tc').value;setTimeout(()=>fakeCall(id),5000)};
  q('#tig').onclick=()=>setTimeout(()=>igFake(),5000);
  [['n','news'],['r','receipt'],['w','work']].forEach(([k,v])=>q('#tg'+k).onclick=()=>setTimeout(()=>gmFake(v),5000));
  q('#tr').onclick=()=>{localStorage.removeItem('fhone:fhch');localStorage.removeItem('fhone:fhrec');localStorage.removeItem('fhone:fhnt');localStorage.removeItem('fhone:fhig');localStorage.removeItem('fhone:fhgm');localStorage.removeItem('fhone:sms');location.reload()}}
@@ -1602,12 +1595,12 @@ APPS.help=(b,id,back)=>{
   ['Keyboard','On a computer: C fires a call, M a WhatsApp message and S an SMS, using the delay from the panel. Press a number first (1 for the first contact, 2 for the second…) to pick who it is from.'],
   ['Links','Open the page with #call=mom, #msg=alex&text=hello or #sms=laura at the end. Add &in=30 for seconds or &in=10m for minutes. Use random instead of a name for anyone. Bookmark these or use them in iPhone Shortcuts.']])+
  card('Shake to trigger',[
-  ['Set it up','Settings → fhone Simulator → Shake to trigger. Turn it on, then choose the action (call, WhatsApp or SMS), who it is from, and how many seconds later it arrives.'],
+  ['Set it up','Director → Voice, language, shake. Turn it on, then choose the action (call, WhatsApp or SMS), who it is from, and how many seconds later it arrives.'],
   ['Use it','Shake the phone about 3 times. The call or message arrives after your delay, so you can shake discreetly and let it ring a moment later. Raise Sensitivity if it does not react, lower it if it triggers when you walk.'],
   ['iPhone and computers','iPhone asks for motion access when you turn it on, and again after each reload of the page. A computer has no shake: use the Test button.']])+
  card('Simulating a day',[
-  ['Random mode','In Settings → fhone Simulator, turn on “Random calls & messages”. Set how often something happens and the mix of messages versus calls.'],
-  ['Trigger now','Pick a contact, optionally type the message text, then tap WhatsApp or Incoming call. It arrives in 5 seconds, which gives you time to lock the phone or leave the app.'],
+  ['Random mode','In Director, turn on “Surprise me” and pick Rarely, Sometimes or Often.'],
+  ['Trigger now','In Director, pick who and when, then tap Call me or Message me. Coming up shows the countdown. Keep fhone open.'],
   ['Reset','“Reset chats & recents” puts everything back to the starting state.']])+
  card('Make it yours',[
   ['Calls','Ringtone volume, voice on or off, speech speed and pitch, and how many seconds before the other side answers.'],
@@ -1634,7 +1627,7 @@ const QD=[[0,'Now'],[5,'5 s'],[30,'30 s'],[60,'1 min'],[300,'5 min'],[600,'10 mi
 const fmtD=n=>n<60?n+' s':Math.round(n/60)+' min';
 function qfire(kind,id,x,sec){
   const lbl=id?(byId(id).n||byId(id).num):'Random';
-  setTimeout(()=>{kind==='call'?fakeCall(id||null):kind==='sms'?fakeSms(id||null,x||undefined):fakeMsg(id||null,x||undefined)},sec*1000);
+  dirAdd(kind,id,x,sec);
   toast(`${kind==='call'?'📞 Call':kind==='sms'?'✉️ SMS':'💬 Message'} from <b>${esc(lbl)}</b> ${sec?'in '+fmtD(sec):'now'}`,2500);
 }
 function openQP(){
@@ -2642,6 +2635,54 @@ const waRow=id=>`<a id="${id}" role="button" style="margin:0 16px 22px;backgroun
 </script>
 <script>
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){addEventListener('load',()=>navigator.serviceWorker.register('/fhone/sw.js',{scope:'/fhone/'}).catch(()=>{}))}
+</script>
+<script>
+/* ---------- Director ---------- */
+const SCH=()=>store.get('fhsch',[]),schSave=a=>store.set('fhsch',a);
+function dirAdd(kind,id,x,sec){schSave(SCH().concat({i:Date.now()+''+Math.random(),kind,id,x,at:Date.now()+sec*1000}))}
+let dirLast=0;
+setInterval(()=>{const now=Date.now(),all=SCH(),a=all.filter(e=>now-e.at<36e5),d=a.find(e=>e.at<=now);
+ if(d&&!CALL&&now-dirLast>4000){dirLast=now;schSave(a.filter(e=>e!==d));d.kind==='call'?fakeCall(d.id||null):d.kind==='sms'?fakeSms(d.id||null,d.x||undefined):fakeMsg(d.id||null,d.x||undefined)}
+ else if(a.length!==all.length)schSave(a)},500);
+NAMES.director='Director';
+ICONS.director=()=>'<svg width="62" height="62" viewBox="0 0 62 62" style="display:block"><rect width="62" height="62" rx="14" fill="#E0503A"/><path d="M17 19v24l19-12z" fill="#fff"/><path d="M40 23q6 8 0 16M46 18q10 13 0 26" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/></svg>';
+APPS.director=b=>{let more=false,iv;
+ const F='width:100%;min-height:44px;padding:8px;font-size:16px;border:1px solid #e3d3bb;border-radius:12px;background:#fff;color:#2b2118;user-select:text';
+ const card=h=>`<div style="background:#fff;border-radius:18px;padding:14px;margin-bottom:12px;display:flex;flex-direction:column;gap:10px">${h}</div>`;
+ const row=(l,c)=>`<label style="display:flex;align-items:center;gap:10px"><span style="width:96px;flex:none">${l}</span>${c}</label>`;
+ const sw=(k,l)=>`<div style="display:flex;justify-content:space-between;align-items:center"><span>${l}</span><div class="sw ${CFG[k]?'on':''}" data-sw="${k}"></div></div>`;
+ const sel=(k,o)=>`<select data-v="${k}" style="${F}">${o.map(([v,l])=>`<option value="${v}" ${String(CFG[k])===String(v)?'selected':''}>${l}</option>`).join('')}</select>`;
+ const rg=(k,l,a,z,st)=>row(l,`<input type="range" data-v="${k}" min="${a}" max="${z}" step="${st}" value="${CFG[k]}" style="flex:1">`);
+ const who=()=>[['','Random']].concat(CT.filter(c=>c.n).map(c=>[c.id,esc(c.n)]));
+ const small=t=>`<div style="font-size:13px;color:#76624c;line-height:1.35">${t}</div>`;
+ const btn=(id,t,c)=>`<button id="${id}" style="flex:1;min-height:52px;border:0;border-radius:16px;background:${c};color:#fff;font-size:17px;font-weight:700">${t}</button>`;
+ const q=x=>b.querySelector(x);
+ function soon(){const el=q('#dsoon');if(!el)return;const a=SCH().sort((x,y)=>x.at-y.at);
+  const h=a.length?a.map(e=>{const n=Math.max(0,Math.ceil((e.at-Date.now())/1000)),c=e.id&&byId(e.id);return `<div style="display:flex;justify-content:space-between;align-items:center"><div><b style="font-size:24px">${Math.floor(n/60)}:${String(n%60).padStart(2,'0')}</b>${small(({call:'Call',msg:'Message',sms:'SMS'})[e.kind]+' from '+(c?esc(c.n||c.num):'someone random'))}</div><button data-x="${e.i}" style="min-height:44px;padding:0 16px;border:0;border-radius:12px;background:#FBE3DC;color:#9c2f1f;font-weight:600">Cancel</button></div>`}).join(''):small('Nothing scheduled.');
+  if(el._h!==h){el._h=h;el.innerHTML=h}}
+ function draw(){const near=[8,4,2].reduce((p,v)=>Math.abs(v-CFG.every)<Math.abs(p-CFG.every)?v:p);
+  b.style.background='#FFF6E8';
+  b.innerHTML=`<div style="flex:1;overflow:auto;padding:62px 18px 40px;color:#2b2118">`+(more?
+   `<div id="dbk" style="color:#9c2f1f;cursor:pointer;min-height:32px">‹ Director</div><h1 style="margin:0 0 12px">Voice &amp; shake</h1>`+
+   card(row('Language',`<select data-clang style="${F}">${langOptions()}</select>`)+small('Used in calls and chats.'))+
+   card(sw('voice','Voice answers')+rg('rate','Voice speed',.6,1.6,.1)+rg('pitch','Voice pitch',.5,1.8,.1)+rg('ring','Ring volume',0,1,.1)+rg('ans','Answers after',2,15,1)+sw('vib','Vibration')+sw('wasnd','WhatsApp sound')+small('How callers sound and how the phone alerts you.'))+
+   card(sw('shake','Shake to trigger')+row('Does',sel('shk',[['call','Incoming call'],['msg','WhatsApp message'],['sms','SMS']]))+row('From',sel('shc',who()))+rg('shd','Delay',0,10,1)+rg('shs','Sensitivity',1,5,1)+btn('dsh','Test a shake','#76624c')+small('Shake about 3 times. Works while fhone is open and the screen is on.'))
+  :`<h1 style="margin:0 0 12px">Director</h1>`+
+   card(sw('auto','<b>Surprise me</b>')+small('Random calls and messages while fhone is open. Also Instagram and email if they are on in Settings.')+`<div style="display:flex;gap:6px">${[[8,'Rarely'],[4,'Sometimes'],[2,'Often']].map(([v,l])=>`<button data-f="${v}" style="flex:1;min-height:44px;border:0;border-radius:12px;font-weight:600;background:${near===v?'#2b2118':'#F6EAD8'};color:${near===v?'#fff':'#2b2118'}">${l}</button>`).join('')}</div>`)+
+   card(`<b>Make it happen</b>`+row('Who',sel('qc',who()))+row('When',sel('qd',QD))+row('Call about',`<select data-kind style="${F}">${kindOptions()}</select>`)+`<input id="dtx" placeholder="Message text (empty = random)" style="${F}"><div style="display:flex;gap:10px">${btn('dc','Call me','#B93A27')}${btn('dm','Message me','#17753B')}</div>`)+
+   card('<b>Coming up</b><div id="dsoon"></div>')+
+   card('<div id="dmore" style="cursor:pointer;min-height:30px">Voice, language, shake ›</div>'))+`</div>`;
+  b.querySelectorAll('[data-kind]').forEach(e=>e.onchange=()=>{CFG.kind=e.value;sv()});b.querySelectorAll('[data-clang]').forEach(e=>e.onchange=()=>{CFG.clang=e.value;sv()});soon();
+  b.querySelectorAll('[data-sw]').forEach(e=>e.onclick=()=>{const k=e.dataset.sw;CFG[k]=!CFG[k];e.classList.toggle('on',CFG[k]);sv();if(k==='auto')autoLoop();if(k==='shake')CFG.shake?shakeStart(true):shakeStop()});
+  b.querySelectorAll('[data-v]').forEach(e=>e.onchange=()=>{const k=e.dataset.v;CFG[k]=(k[0]==='q'&&k!=='qd')||k==='shk'||k==='shc'?e.value:+e.value;sv()});
+  b.querySelectorAll('[data-f]').forEach(e=>e.onclick=()=>{CFG.every=+e.dataset.f;sv();autoLoop();draw()});
+  if(more){q('#dbk').onclick=()=>{more=false;draw()};q('#dsh').onclick=()=>shakeFire()}
+  else{q('#dmore').onclick=()=>{more=true;draw()};
+   q('#dc').onclick=()=>{qfire('call',CFG.qc,'',CFG.qd);soon()};q('#dm').onclick=()=>{qfire('msg',CFG.qc,q('#dtx').value.trim(),CFG.qd);soon()};
+   q('#dsoon').onclick=e=>{const i=e.target.dataset.x;if(i){schSave(SCH().filter(v=>v.i!==i));soon()}}}}
+ draw();iv=setInterval(soon,500);cleanup=()=>clearInterval(iv)};
+const _bh=buildHome;buildHome=()=>{_bh();$('#grid').insertAdjacentHTML('beforeend',appHTML('director'));const a=$('#grid [data-app=director]');a.onclick=()=>openApp('director')};
+buildHome();
 </script>
 </body>
 </html>
