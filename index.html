@@ -264,8 +264,8 @@ const LINKS={zenit:'https://easylandx.github.io/zenit/',bugle:'https://easylandx
 function openLink(id){const w=window.open(LINKS[id],'_blank','noopener');if(!w)toast('<span>Allow pop-ups to open '+NAMES[id]+'</span>',2500)}
 function appHTML(id,label=true){return `<div class="app" data-app="${id}"><div class="appw"><div class="ic">${ICONS[id]()}</div>${BADGES[id]?`<div class="badge">${BADGES[id]}</div>`:''}</div>${label?`<span>${NAMES[id]}</span>`:''}</div>`}
 function buildHome(){
-  $('#grid').innerHTML=['calendar','photos','notes','settings','messages','maps','appstore','gmail','whatsapp','messenger','instagram','chatgpt','help','zenit','bugle','stocks','weather'].map(a=>appHTML(a)).join('');
-  $('#grid2').innerHTML=WEBAPPS.map(a=>appHTML(a[0])).join('');
+  $('#grid').innerHTML=['calendar','photos','notes','settings','messages','maps','appstore','gmail','whatsapp','messenger','instagram','chatgpt','help','zenit','stocks','weather'].map(a=>appHTML(a)).join('');
+  $('#grid2').innerHTML=WEBAPPS.map(a=>a[0]).concat(['bugle']).map(a=>appHTML(a)).join('');
   $('#dock').innerHTML=['phone','safari','clock','camera'].map(a=>appHTML(a,false)).join('');
   document.querySelectorAll('.app').forEach(a=>a.onclick=()=>LINKS[a.dataset.app]?openLink(a.dataset.app):openApp(a.dataset.app));
 }
