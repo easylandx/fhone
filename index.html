@@ -1550,7 +1550,7 @@ function fhPanel(b){b.style.background='#f2f2f7';
  q('#hlp').onclick=()=>APPS.help(b,'help',()=>{b.innerHTML='';fhPanel(b)});
  q('#tig').onclick=()=>setTimeout(()=>igFake(),5000);
  [['n','news'],['r','receipt'],['w','work']].forEach(([k,v])=>q('#tg'+k).onclick=()=>setTimeout(()=>gmFake(v),5000));
- q('#tr').onclick=()=>{localStorage.removeItem('fhone:fhch');localStorage.removeItem('fhone:fhrec');localStorage.removeItem('fhone:fhnt');localStorage.removeItem('fhone:fhig');localStorage.removeItem('fhone:fhgm');localStorage.removeItem('fhone:sms');location.reload()}}
+ q('#tr').onclick=()=>{localStorage.removeItem('fhone:fhch');localStorage.removeItem('fhone:fhrec');localStorage.removeItem('fhone:fhnt');localStorage.removeItem('fhone:fhig');localStorage.removeItem('fhone:fhgm');localStorage.removeItem('fhone:sms');localStorage.removeItem('fhone:fhcast');location.reload()}}
 const _set=APPS.settings;APPS.settings=(b)=>{_set(b);const sc=b.querySelector('[style*="overflow:auto"]');if(sc){sc.insertAdjacentHTML('afterbegin',`<div id="fhrow" style="margin:0 16px 22px;background:#fff;border-radius:12px;padding:10px 16px;display:flex;gap:12px;align-items:center;cursor:pointer">${ico('#34c759','<svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><path d="'+PH+'"/></svg>')}<span style="flex:1;font-size:17px">fhone Simulator</span>${svgI.chev}</div>`);sc.querySelector('#fhrow').onclick=()=>fhPanel(b)}};
 
 /* ---------- Help app ---------- */
@@ -2689,12 +2689,12 @@ buildHome();
 NAMES.friends='Friends';
 ICONS.friends=()=>'<svg width="62" height="62" viewBox="0 0 62 62" style="display:block"><rect width="62" height="62" rx="14" fill="#38BDF8"/><path d="M31 12c-12 0-21 7-21 17 0 5 2 9 6 12l-2 10 10-6c2 1 5 1 7 1 12 0 21-7 21-17S43 12 31 12z" fill="#fff"/><path d="M31 39c-14-8-10-19-3-17 2 0 3 2 3 3 0-1 1-3 3-3 7-2 11 9-3 17z" fill="#F0527A"/></svg>';
 APPS.friends=b=>{
- const D={me:'You',req:['Sofia','Daniel'],al:['Alex commented on your photo','Laura sent you a birthday reminder'],p:[
-  {n:'Mom',t:'2 h',x:'The lemon tree finally has lemons!',art:'🍋',r:{'❤️':9,'👍':5},k:[['Laura','So pretty!']]},
-  {n:'Alex',t:'4 h',x:'Who is free for a bike ride on Sunday?',r:{'👍':6},k:[['Mom','Only if you wear a helmet']]},
-  {n:'Laura',t:'Yesterday',x:'Sunset from the roof.',art:'🌇',r:{'😮':4,'❤️':27},k:[]}]};
+ const D={me:'You',req:['Sara','Daniel'],al:['Lucas commented on your photo','Emma sent you a birthday reminder'],p:[
+  {n:'Mom',t:'2 h',x:'The lemon tree finally has lemons!',art:'🍋',r:{'❤️':9,'👍':5},k:[['Emma','So pretty!']]},
+  {n:'Lucas',t:'4 h',x:'Who is free for a bike ride on Sunday?',r:{'👍':6},k:[['Mom','Only if you wear a helmet']]},
+  {n:'Emma',t:'Yesterday',x:'Sunset from the roof.',art:'🌇',r:{'😮':4,'❤️':27},k:[]}]};
  const S=store.get('fhsocial',D),save=()=>{try{store.set('fhsocial',S)}catch(e){toast('<span>Storage is full</span>',2500)}};
- const C={Mom:'#B93A27',Alex:'#2563a8',Laura:'#7a3fa0',Sofia:'#a35a00',Daniel:'#17753B'},RX=['👍','❤️','😂','😮','😢'];
+ const C={Mom:'#B93A27',Lucas:'#2563a8',Emma:'#7a3fa0',Sara:'#a35a00',Daniel:'#17753B'},RX=['👍','❤️','😂','😮','😢'];
  let tab='Feed',open=null,pick=null,photo='',tm;
  const av=(n,s=42)=>`<div style="width:${s}px;height:${s}px;border-radius:50%;background:${C[n]||'#0F766E'};color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;flex:none">${esc((n||'?')[0])}</div>`;
  const F='flex:1;min-width:0;min-height:44px;padding:8px 14px;font-size:16px;border:1px solid #e3d3bb;border-radius:22px;background:#fff;color:#2b2118;user-select:text';
@@ -2708,7 +2708,7 @@ APPS.friends=b=>{
  function alert_(t){S.al.unshift(t);save();toast('<span>'+esc(t)+'</span>',2500)}
  function draw(){const y=b.querySelector('#fsc'),top=y?y.scrollTop:0;b.style.background='#FFF6E8';
   let h='';
-  if(tab==='Feed')h=`<div style="display:flex;gap:8px;overflow-x:auto;margin-bottom:12px">${['Mom','Alex','Laura','Sofia'].map((n,i)=>`<button data-st="${n}" style="flex:0 0 90px;height:130px;border:0;border-radius:16px;background:${C[n]};color:#fff;font-weight:700;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:10px"><span style="font-size:36px">${['🌼','🚲','☕','🎸'][i]}</span>${n}</button>`).join('')}</div>`+
+  if(tab==='Feed')h=`<div style="display:flex;gap:8px;overflow-x:auto;margin-bottom:12px">${['Mom','Lucas','Emma','Sara'].map((n,i)=>`<button data-st="${n}" style="flex:0 0 90px;height:130px;border:0;border-radius:16px;background:${C[n]};color:#fff;font-weight:700;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:10px"><span style="font-size:36px">${['🌼','🚲','☕','🎸'][i]}</span>${n}</button>`).join('')}</div>`+
     card(line(av(S.me)+`<input id="fnew" placeholder="What’s on your mind?" style="${F}">`)+`<div style="margin-top:10px">${line(`<label style="flex:1;text-align:center;min-height:44px;line-height:44px;cursor:pointer">📷 ${photo?'Photo added':'Add photo'}<input id="fph" type="file" accept="image/*" hidden></label>`+bt('id="fpost"','Post',1))}</div>`)+S.p.map(post).join('');
   else if(tab==='Friends')h=S.req.map(n=>card(line(av(n)+`<b style="flex:1">${n} wants to be friends</b>`)+`<div style="margin-top:10px">${line(bt(`data-ok="${n}"`,'Accept',1)+bt(`data-no="${n}"`,'Remove'))}</div>`)).join('')||card('No new requests.');
   else if(tab==='Alerts')h=S.al.map(t=>card(esc(t))).join('');
@@ -2723,7 +2723,7 @@ APPS.friends=b=>{
   on('data-share',v=>{const p=S.p[v];S.p.unshift({n:S.me,t:'Now',x:'Shared from '+p.n+': '+p.x,art:p.art,img:p.img,r:{},k:[]});open=pick=null;save();draw();toast('<span>Shared to your profile</span>',2000)});
   on('data-ok',n=>{S.req=S.req.filter(x=>x!==n);alert_('You and '+n+' are now friends');draw()});
   on('data-no',n=>{S.req=S.req.filter(x=>x!==n);save();draw()});
-  on('data-st',n=>{const d=document.createElement('div');d.style.cssText=`position:absolute;inset:0;z-index:50;background:${C[n]};color:#fff;display:flex;align-items:center;justify-content:center;font-size:26px;text-align:center;padding:30px`;d.textContent={Mom:'🌼 Garden day!',Alex:'🚲 40 km done',Laura:'☕ New favourite café',Sofia:'🎸 Practice night'}[n];b.appendChild(d);d.onclick=()=>d.remove();tm=setTimeout(()=>d.remove(),4000)});
+  on('data-st',n=>{const d=document.createElement('div');d.style.cssText=`position:absolute;inset:0;z-index:50;background:${C[n]};color:#fff;display:flex;align-items:center;justify-content:center;font-size:26px;text-align:center;padding:30px`;d.textContent={Mom:'🌼 Garden day!',Lucas:'🚲 40 km done',Emma:'☕ New favourite café',Sara:'🎸 Practice night'}[n];b.appendChild(d);d.onclick=()=>d.remove();tm=setTimeout(()=>d.remove(),4000)});
   if($$('#fph'))$$('#fph').onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{const s=Math.min(1,600/im.width),c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);photo=c.toDataURL('image/jpeg',.7);URL.revokeObjectURL(im.src);const x=$$('#fnew').value;draw();$$('#fnew').value=x};im.src=URL.createObjectURL(f)};
   if($$('#fpost'))$$('#fpost').onclick=()=>{const x=$$('#fnew').value.trim();if(!x&&!photo)return;const p={n:S.me,t:'Now',x,img:photo,r:{},k:[]};S.p.unshift(p);S.p=S.p.slice(0,20);photo='';open=pick=null;save();draw();
    setTimeout(()=>{p.r['❤️']=(p.r['❤️']||0)+3;p.k.push(['Mom','Love this!']);alert_('Mom commented on your post');if($$('#fsc')&&!b.querySelector('input:focus'))draw()},4000)};
@@ -2798,6 +2798,27 @@ buildHome();
  addEventListener('click',e=>{if((edit||held)&&e.target.closest('.app')){e.stopImmediatePropagation();e.preventDefault();held=false}},true);
  addEventListener('contextmenu',e=>{if(e.target.closest('.app'))e.preventDefault()},true);
 })();
+</script>
+<script>
+/* ---------- Wider cast: Mom first, everyone else shuffled ---------- */
+(()=>{const mix=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(p=>p[1]);
+const N=[['david','Uncle David','dad','Fancy lunch on Saturday?'],['sara','Sara','friend','Are you up for a concert?'],['lucas','Lucas','alex','Football tonight ⚽'],['emma','Emma','laura','Sent you the photos 📸'],['kofi','Kofi','friend','You have to try this place'],['yuki','Yuki','sister','Movie this weekend?'],['marta','Marta (boss)','work','Can we talk at 10?'],['nina','Nina','work','Quick question about the report'],['martin','Professor Martin','work','Your draft looks good'],['dentist','Dentist','delivery','Reminder: your check-up is tomorrow'],['landlord','Landlord','delivery','The plumber comes on Friday'],['gym','Gym','delivery','Your class starts at 7'],['lucia','Neighbor Lucía','laura','There is a parcel for you']];
+N.forEach(([id,n,like,x],k)=>{const b=byId(like);CT.push({id,n,num:'+34 600 200 '+(100+k),c:['#2563a8','#7a3fa0','#a35a00','#17753B','#B93A27'][k%5],p:b.p,r:b.r,s:b.s,m:[x].concat(b.m)});if(FITS[like])FITS[id]=FITS[like];if(!CH[id])CH[id]={u:0,m:[{f:'t',x,t:k%3?'Yesterday':'0'+(7+k%3)+':'+(10+k*3)}]}});
+const first=CT.find(c=>c.id==='mom'),last=CT.find(c=>!c.n),mid=mix(CT.filter(c=>c!==first&&c!==last));CT.splice(0,CT.length,first,...mid,last);
+const pc=pickCaller;let prevId;pickCaller=()=>{let c=pc(),i=0;while(c.id===prevId&&i++<5)c=pc();prevId=c.id;return c};
+const fresh=!store.get('fhcast',false);
+let sms=store.get('sms',null)||SMS0();[['Sara','Running 5 min late'],['Lucas','Got the tickets!'],['Dentist','Please confirm your appointment']].forEach(([n,x])=>{if(!sms.some(c=>c.n===n))sms.push({n,m:[['them',x]],u:0})});
+store.set('sms',sms.filter(c=>c.n==='Mom').concat(mix(sms.filter(c=>c.n!=='Mom'))));
+if(!store.get('fhrec',[]).length)store.set('fhrec',mix(mid.slice(0,4)).concat(first).map((c,k)=>({id:c.id,num:c.num,k:['in','out','miss','in','miss'][k],t:'0'+(8+(k>2))+':'+(12+k*7)})));
+if(fresh){NT=[];const me=(store.get('fhsocial',null)||{}).p;if(!me||!me.some(p=>p.n===store.get('fhsocial').me))localStorage.removeItem('fhone:fhsocial');
+ const H={'alex.rv':'lucas.fc','laura.sol':'emma.sol','sofi.gomez':'yuki.tnk'};if(IGS.dm){IGS.dm.concat(IGS.act).forEach(t=>t.h=H[t.h]||t.h);igSave()}store.set('fhcast',true)}
+NT=NT.filter(n=>!/^(s|ig)\d/.test(n.id));
+Object.values(CH).forEach(h=>{h.u=Math.max(0,h.u-(h.smp||0));h.smp=0});
+const now=Date.now(),pool=mix(mid),ago=[9,23,41,58,74,96],apps=mix(['whatsapp','messages','instagram','whatsapp','messages','whatsapp']);
+const add=(k,app,c,min)=>{const x=c.m[0];if(app==='whatsapp'){const h=CH[c.id]=CH[c.id]||{u:0,m:[{f:'t',x,t:hm()}]};if(!h.u){h.u=1;h.smp=1}}
+ NT.push({id:'s'+k,app,title:app==='instagram'?c.n.toLowerCase().replace(/[^a-z]+/g,'.'):c.n,text:x,t:now-min*60000,cid:app==='whatsapp'?c.id:''})};
+add(0,'whatsapp',first,3);apps.forEach((a,k)=>add(k+1,a,pool[k],ago[k]));
+NT.sort((a,b)=>a.t-b.t);store.set('fhnt',NT);svC();badges();syncSms();renderNotifs()})();
 </script>
 </body>
 </html>
