@@ -698,17 +698,21 @@ function pinEnd(list,input){
 function kbFit(){
   const vv=window.visualViewport,w=$('#appwin'),a=document.activeElement;if(!vv||!w)return;
   let top='',bottom='';
+  w.classList.toggle('kb',!!(a&&a.matches('#mi,#ti')));
   if(a&&a.matches('#mi,#ti')){
     const r=$('#stage').getBoundingClientRect(),s=r.width/390;
-    top=Math.max(0,(vv.offsetTop-r.top)/s)+'px';
-    bottom=Math.max(0,(r.bottom-vv.offsetTop-vv.height)/s)+'px';
+    /* iOS may measure from the visible screen or from the whole page: a fixed probe tells which, so the offset isn't counted twice */
+    const pb=document.createElement('i');pb.style.cssText='position:fixed;top:0;left:0;width:0;height:0';document.body.appendChild(pb);
+    const see=pb.getBoundingClientRect().top+vv.offsetTop;pb.remove();
+    top=Math.max(0,(see-r.top)/s)+'px';
+    bottom=Math.max(0,(r.bottom-see-vv.height)/s)+'px';
   }
   w.style.top=top;w.style.bottom=bottom;
 }
 const kbLater=()=>[0,120,350,700].forEach(t=>setTimeout(kbFit,t));
 if(window.visualViewport){visualViewport.addEventListener('resize',kbFit);visualViewport.addEventListener('scroll',kbFit)}
 addEventListener('focusin',kbLater);addEventListener('focusout',()=>{kbLater();setTimeout(()=>{if(!document.activeElement.matches('input'))fit()},400)});
-{const st=document.createElement('style');st.textContent='#msgs>:first-child,#ms>:first-child{margin-top:auto}';document.head.appendChild(st)}
+{const st=document.createElement('style');st.textContent='#msgs>:first-child,#ms>:first-child{margin-top:auto}#appwin.kb #mf,#appwin.kb div:has(>#ti){padding-bottom:8px!important}';document.head.appendChild(st)}
 
 /* ---- Messages ---- */
 APPS.messages=(b)=>{
