@@ -2687,26 +2687,49 @@ buildHome();
 <script>
 /* ---------- Friends: pretend social feed ---------- */
 NAMES.friends='Friends';
-ICONS.friends=()=>'<svg width="62" height="62" viewBox="0 0 62 62" style="display:block"><rect width="62" height="62" rx="14" fill="#0F766E"/><circle cx="23" cy="23" r="8" fill="#fff"/><circle cx="42" cy="26" r="6.5" fill="#FFD58A"/><path d="M9 48c0-18 28-18 28 0z" fill="#fff"/><path d="M39 48c0-5-1-8-3-11 7-5 17 0 17 11z" fill="#FFD58A"/></svg>';
+ICONS.friends=()=>'<svg width="62" height="62" viewBox="0 0 62 62" style="display:block"><rect width="62" height="62" rx="14" fill="#38BDF8"/><path d="M31 12c-12 0-21 7-21 17 0 5 2 9 6 12l-2 10 10-6c2 1 5 1 7 1 12 0 21-7 21-17S43 12 31 12z" fill="#fff"/><path d="M31 39c-14-8-10-19-3-17 2 0 3 2 3 3 0-1 1-3 3-3 7-2 11 9-3 17z" fill="#F0527A"/></svg>';
 APPS.friends=b=>{
- const P=store.get('fhfriends',null)||[
-  {n:'Mom',c:'#B93A27',t:'2 h',x:'The lemon tree finally has lemons! 🍋',l:14,k:['So pretty!']},
-  {n:'Alex',c:'#2563a8',t:'4 h',x:'Who is free for a bike ride on Sunday?',l:6,k:['Me!','Only if there is coffee after']},
-  {n:'Laura',c:'#7a3fa0',t:'Yesterday',x:'New haircut. No regrets (yet).',l:31,k:['Love it']}];
- const save=()=>store.set('fhfriends',P),av=(n,c)=>`<div style="width:42px;height:42px;border-radius:50%;background:${c};color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;flex:none">${esc(n[0])}</div>`;
+ const D={me:'You',req:['Sofia','Daniel'],al:['Alex commented on your photo','Laura sent you a birthday reminder'],p:[
+  {n:'Mom',t:'2 h',x:'The lemon tree finally has lemons!',art:'🍋',r:{'❤️':9,'👍':5},k:[['Laura','So pretty!']]},
+  {n:'Alex',t:'4 h',x:'Who is free for a bike ride on Sunday?',r:{'👍':6},k:[['Mom','Only if you wear a helmet']]},
+  {n:'Laura',t:'Yesterday',x:'Sunset from the roof.',art:'🌇',r:{'😮':4,'❤️':27},k:[]}]};
+ const S=store.get('fhsocial',D),save=()=>{try{store.set('fhsocial',S)}catch(e){toast('<span>Storage is full</span>',2500)}};
+ const C={Mom:'#B93A27',Alex:'#2563a8',Laura:'#7a3fa0',Sofia:'#a35a00',Daniel:'#17753B'},RX=['👍','❤️','😂','😮','😢'];
+ let tab='Feed',open=null,pick=null,photo='',tm;
+ const av=(n,s=42)=>`<div style="width:${s}px;height:${s}px;border-radius:50%;background:${C[n]||'#0F766E'};color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;flex:none">${esc((n||'?')[0])}</div>`;
  const F='flex:1;min-width:0;min-height:44px;padding:8px 14px;font-size:16px;border:1px solid #e3d3bb;border-radius:22px;background:#fff;color:#2b2118;user-select:text';
- const B='min-height:44px;border:0;border-radius:22px;padding:0 16px;font-weight:700;background:#0F766E;color:#fff';
- let open=null;
+ const bt=(a,t,on)=>`<button ${a} style="flex:1;min-height:44px;border:0;border-radius:22px;padding:0 12px;font-weight:700;background:${on?'#0F766E':'#F6EAD8'};color:${on?'#fff':'#2b2118'}">${t}</button>`;
+ const card=h=>`<div style="background:#fff;border-radius:18px;padding:14px;margin-bottom:12px">${h}</div>`;
+ const line=h=>`<div style="display:flex;gap:10px;align-items:center">${h}</div>`;
+ const pic=p=>p.img?`<img src="${p.img}" alt="" style="width:100%;border-radius:12px;margin-bottom:10px">`:p.art?`<div style="height:190px;border-radius:12px;background:#FFE7B8;display:flex;align-items:center;justify-content:center;font-size:90px;margin-bottom:10px">${p.art}</div>`:'';
+ const post=(p,i)=>card(line(av(p.n)+`<div><b>${esc(p.n)}</b><div style="font-size:12px;color:#76624c">${p.t}</div></div>`)+`<p style="line-height:1.4">${esc(p.x)}</p>${pic(p)}<div style="font-size:14px;color:#76624c;margin-bottom:8px">${Object.entries(p.r).filter(e=>e[1]).map(([k,v])=>k+' '+v).join('  ')||'No reactions yet'}, ${p.k.length} comments</div>`+
+  (pick===i?line(RX.map(r=>bt(`data-rx="${r}" data-i="${i}"`,r)).join('')):line(bt(`data-pick="${i}"`,p.mine?p.mine+' You':'React',p.mine)+bt(`data-com="${i}"`,'Comment')+bt(`data-share="${i}"`,'Share')))+
+  (open===i?p.k.map(k=>`<div style="background:#F6EAD8;border-radius:14px;padding:8px 12px;margin-top:8px"><b>${esc(k[0])}</b> ${esc(k[1])}</div>`).join('')+`<div style="margin-top:8px">${line(`<input id="fc" placeholder="Write a comment" style="${F}"><button id="fsend" aria-label="Send" style="border:0;background:none;font-size:22px;min-height:44px">➤</button>`)}</div>`:''));
+ function alert_(t){S.al.unshift(t);save();toast('<span>'+esc(t)+'</span>',2500)}
  function draw(){const y=b.querySelector('#fsc'),top=y?y.scrollTop:0;b.style.background='#FFF6E8';
-  b.innerHTML=`<div id="fsc" style="flex:1;overflow:auto;padding:62px 14px 40px;color:#2b2118"><h1 style="margin:0 0 12px">Friends</h1><div style="display:flex;gap:8px;margin-bottom:14px"><input id="fnew" placeholder="What’s on your mind?" style="${F}"><button id="fpost" style="${B}">Post</button></div>`+
-  P.map((p,i)=>`<div style="background:#fff;border-radius:18px;padding:14px;margin-bottom:12px"><div style="display:flex;gap:10px;align-items:center">${av(p.n,p.c)}<div><b>${esc(p.n)}</b><div style="font-size:12px;color:#76624c">${p.t}</div></div></div><p style="margin:10px 0;line-height:1.4">${esc(p.x)}</p><div style="display:flex;gap:8px"><button data-like="${i}" style="${B};flex:1;background:${p.me?'#0F766E':'#F6EAD8'};color:${p.me?'#fff':'#2b2118'}">👍 ${p.l}</button><button data-com="${i}" style="${B};flex:1;background:#F6EAD8;color:#2b2118">💬 ${p.k.length}</button></div>${open===i?p.k.map(k=>`<div style="background:#F6EAD8;border-radius:14px;padding:8px 12px;margin-top:8px">${esc(k)}</div>`).join('')+`<div style="display:flex;gap:8px;margin-top:8px"><input id="fc" placeholder="Write a comment" style="${F}"><button id="fsend" style="${B}">Send</button></div>`:''}</div>`).join('')+`</div>`;
+  let h='';
+  if(tab==='Feed')h=`<div style="display:flex;gap:8px;overflow-x:auto;margin-bottom:12px">${['Mom','Alex','Laura','Sofia'].map((n,i)=>`<button data-st="${n}" style="flex:0 0 90px;height:130px;border:0;border-radius:16px;background:${C[n]};color:#fff;font-weight:700;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:10px"><span style="font-size:36px">${['🌼','🚲','☕','🎸'][i]}</span>${n}</button>`).join('')}</div>`+
+    card(line(av(S.me)+`<input id="fnew" placeholder="What’s on your mind?" style="${F}">`)+`<div style="margin-top:10px">${line(`<label style="flex:1;text-align:center;min-height:44px;line-height:44px;cursor:pointer">📷 ${photo?'Photo added':'Add photo'}<input id="fph" type="file" accept="image/*" hidden></label>`+bt('id="fpost"','Post',1))}</div>`)+S.p.map(post).join('');
+  else if(tab==='Friends')h=S.req.map(n=>card(line(av(n)+`<b style="flex:1">${n} wants to be friends</b>`)+`<div style="margin-top:10px">${line(bt(`data-ok="${n}"`,'Accept',1)+bt(`data-no="${n}"`,'Remove'))}</div>`)).join('')||card('No new requests.');
+  else if(tab==='Alerts')h=S.al.map(t=>card(esc(t))).join('');
+  else h=card(`<div style="height:90px;border-radius:12px;background:#FFD58A;margin-bottom:10px"></div>${line(av(S.me,64)+`<input id="fname" value="${esc(S.me).replace(/"/g,'&quot;')}" aria-label="Your name" style="${F}">`)}`)+S.p.map((p,i)=>p.n===S.me?post(p,i):'').join('');
+  b.innerHTML=`<div style="padding:58px 14px 8px;color:#2b2118"><h1 style="margin:0 0 8px">Friends</h1>${line(['Feed','Friends','Alerts','Profile'].map(t=>bt(`data-tab="${t}"`,t==='Friends'&&S.req.length?t+' '+S.req.length:t,tab===t)).join(''))}</div><div id="fsc" style="flex:1;overflow:auto;padding:4px 14px 40px;color:#2b2118">${h}</div>`;
   b.querySelector('#fsc').scrollTop=top;
-  b.querySelector('#fpost').onclick=()=>{const x=b.querySelector('#fnew').value.trim();if(!x)return;const p={n:'You',c:'#76624c',t:'Now',x,l:0,k:[]};P.unshift(p);open=null;save();draw();
-   setTimeout(()=>{p.l+=3;p.k.push('Love this!');save();toast('<span>👍 Friends reacted to your post</span>',2500);if(b.querySelector('#fsc')&&!b.querySelector('input:focus'))draw()},4000)};
-  b.querySelectorAll('[data-like]').forEach(e=>e.onclick=()=>{const p=P[e.dataset.like];p.me=!p.me;p.l+=p.me?1:-1;save();draw()});
-  b.querySelectorAll('[data-com]').forEach(e=>e.onclick=()=>{open=open===+e.dataset.com?null:+e.dataset.com;draw()});
-  const s=b.querySelector('#fsend');if(s)s.onclick=()=>{const x=b.querySelector('#fc').value.trim();if(x){P[open].k.push(x);save();draw()}}}
- draw()};
+  const on=(a,f)=>b.querySelectorAll('['+a+']').forEach(e=>e.onclick=()=>f(e.getAttribute(a),e)),$$=x=>b.querySelector(x);
+  on('data-tab',v=>{tab=v;open=pick=null;draw()});
+  on('data-pick',v=>{pick=+v;draw()});
+  on('data-rx',(r,e)=>{const p=S.p[e.dataset.i];if(p.mine)p.r[p.mine]--;p.mine=p.mine===r?'':r;if(p.mine)p.r[r]=(p.r[r]||0)+1;pick=null;save();draw()});
+  on('data-com',v=>{open=open===+v?null:+v;draw()});
+  on('data-share',v=>{const p=S.p[v];S.p.unshift({n:S.me,t:'Now',x:'Shared from '+p.n+': '+p.x,art:p.art,img:p.img,r:{},k:[]});open=pick=null;save();draw();toast('<span>Shared to your profile</span>',2000)});
+  on('data-ok',n=>{S.req=S.req.filter(x=>x!==n);alert_('You and '+n+' are now friends');draw()});
+  on('data-no',n=>{S.req=S.req.filter(x=>x!==n);save();draw()});
+  on('data-st',n=>{const d=document.createElement('div');d.style.cssText=`position:absolute;inset:0;z-index:50;background:${C[n]};color:#fff;display:flex;align-items:center;justify-content:center;font-size:26px;text-align:center;padding:30px`;d.textContent={Mom:'🌼 Garden day!',Alex:'🚲 40 km done',Laura:'☕ New favourite café',Sofia:'🎸 Practice night'}[n];b.appendChild(d);d.onclick=()=>d.remove();tm=setTimeout(()=>d.remove(),4000)});
+  if($$('#fph'))$$('#fph').onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{const s=Math.min(1,600/im.width),c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);photo=c.toDataURL('image/jpeg',.7);URL.revokeObjectURL(im.src);const x=$$('#fnew').value;draw();$$('#fnew').value=x};im.src=URL.createObjectURL(f)};
+  if($$('#fpost'))$$('#fpost').onclick=()=>{const x=$$('#fnew').value.trim();if(!x&&!photo)return;const p={n:S.me,t:'Now',x,img:photo,r:{},k:[]};S.p.unshift(p);S.p=S.p.slice(0,20);photo='';open=pick=null;save();draw();
+   setTimeout(()=>{p.r['❤️']=(p.r['❤️']||0)+3;p.k.push(['Mom','Love this!']);alert_('Mom commented on your post');if($$('#fsc')&&!b.querySelector('input:focus'))draw()},4000)};
+  if($$('#fsend'))$$('#fsend').onclick=()=>{const x=$$('#fc').value.trim();if(x){S.p[open].k.push([S.me,x]);save();draw()}};
+  if($$('#fname'))$$('#fname').onchange=e=>{const v=e.target.value.trim();if(v){S.p.forEach(p=>{if(p.n===S.me)p.n=v});S.me=v;save();draw()}}}
+ draw();cleanup=()=>clearTimeout(tm)};
 const _bh2=buildHome;buildHome=()=>{_bh2();$('#grid').insertAdjacentHTML('beforeend',appHTML('friends'));$('#grid [data-app=friends]').onclick=()=>openApp('friends')};
 buildHome();
 </script>
