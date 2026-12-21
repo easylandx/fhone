@@ -1,6 +1,6 @@
 /* fhone service worker. Lives at /fhone/sw.js, so it can only control /fhone/*.
    It never touches the root site (easylandx.github.io) or other apps such as /zenit/ or /bugle/. */
-const CACHE = 'fhone-v3';
+const CACHE = 'fhone-v4';
 const SCOPE = '/fhone/';
 const ASSETS = [SCOPE, SCOPE + 'index.html', SCOPE + 'manifest.webmanifest', SCOPE + 'favicon.ico',
   SCOPE + 'icons/icon-192.png', SCOPE + 'icons/icon-512.png', SCOPE + 'icons/maskable-192.png',
