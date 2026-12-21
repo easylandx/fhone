@@ -276,7 +276,21 @@ const hbAct=()=>{if(window.ncOpen)closeNC();else if(locked)unlock();else if(SWO)
 const hbEnd=()=>{win.style.transition='';win.style.transform=''};
 const hbHold=()=>{const g=hbG;if(!g||g.fired||locked||SWO||CALL||window.ncOpen)return;if(!current&&!RECENT.length)return;g.fired=true;hbSkip=true;openSwitcher()};
 $('#homebar').addEventListener('click',()=>{if(hbSkip){hbSkip=false;return}hbAct()});
-$('#homebar').addEventListener('pointerdown',e=>{hbSkip=false;hbG={y:e.clientY,ay:e.clientY,ax:e.clientX,lm:Date.now(),dy:0}});
+const hbBegin=e=>{hbSkip=false;hbG={y:e.clientY,ay:e.clientY,ax:e.clientX,x0:e.clientX,lm:Date.now(),dy:0}};
+$('#homebar').addEventListener('pointerdown',hbBegin);
+/* home screen: the whole bottom edge works like the home bar (swipe up, pause for the app switcher, swipe sideways to change app) */
+$('#screen').addEventListener('pointerdown',e=>{
+  if(locked||current||SWO||CALL||window.ncOpen||(e.target.closest&&e.target.closest('#homebar')))return;
+  const r=$('#screen').getBoundingClientRect();
+  if(e.clientY<r.bottom-36*SC())return;
+  hbBegin(e);
+},true);
+/* swipe sideways along the bar: jump to the previous app (from the home screen: the last app you used) */
+function hbSwap(){
+  if(locked||SWO||CALL||window.ncOpen)return;
+  const id=RECENT.find(x=>x!==current&&SNAP[x]);if(!id)return;
+  if(current){closeApp();setTimeout(()=>{if(!current&&!locked)openApp(id)},380)}else openApp(id);
+}
 addEventListener('pointermove',e=>{
   if(!hbG)return;const dy=(hbG.y-e.clientY)/SC();hbG.dy=dy;
   if(Math.abs(e.clientY-hbG.ay)>6||Math.abs(e.clientX-hbG.ax)>6){hbG.ay=e.clientY;hbG.ax=e.clientX;hbG.lm=Date.now();clearTimeout(hbG.tm);if(dy>60&&!hbG.fired)hbG.tm=setTimeout(hbHold,320)}
@@ -287,6 +301,7 @@ addEventListener('pointerup',e=>{
   if(g.fired)return;
   const dy=(g.y-e.clientY)/SC();
   if(dy>40){hbSkip=true;const pause=Date.now()-g.lm>180&&dy>60&&!SWO&&!locked&&!CALL&&!window.ncOpen&&(current||RECENT.length);if(g.anim)hbEnd();if(pause)openSwitcher();else hbAct()}
+  else if(Math.abs((e.clientX-g.x0)/SC())>60&&Math.abs(dy)<30){hbSkip=true;if(g.anim)hbEnd();hbSwap()}
   else if(g.anim)hbEnd();
 });
 addEventListener('pointercancel',()=>{if(hbG){clearTimeout(hbG.tm);if(hbG.anim&&!hbG.fired)hbEnd();hbG=null}});
@@ -883,6 +898,7 @@ APPS.help=(b,id,back)=>{
   ['Unlock','Swipe up on the lock screen. On a computer you can also press Enter or the up arrow.'],
   ['Open and close apps','Tap an icon to open it. Swipe up from the bottom bar, or click it, to go back home. On a computer, Esc also goes home.'],
   ['Lock the phone','Double-tap the Dynamic Island area at the top. Esc on the home screen also locks it. Triple-tap opens the quick trigger panel.'],
+  ['Swipe between apps','Swipe sideways along the bottom bar to jump to the previous app. It works on the home screen too: swipe along the bottom edge to reopen the last app you used.'],
   ['App switcher','Swipe up from the bottom bar and pause for a moment (or press W on a computer) to see your open apps. Swipe sideways to browse, tap a card to open it, swipe a card up to close it. A quick flick goes straight home. Open apps remember where you were until you close them.'],
   ['Zenit and Bugle','These two icons are shortcuts to websites. Tapping one opens it in a new browser tab, which is Safari on an iPhone.'],
   ['Dock and badges','The bottom dock holds Phone, Safari, Clock and Camera. Red badges on icons count unread messages and missed calls.']])+
