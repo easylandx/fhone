@@ -2765,5 +2765,39 @@ APPS.network=b=>{
 const _bh3=buildHome;buildHome=()=>{_bh3();$('#grid').insertAdjacentHTML('beforeend',appHTML('network'));$('#grid [data-app=network]').onclick=()=>openApp('network')};
 buildHome();
 </script>
+<style>
+.app{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.app img{-webkit-user-drag:none;pointer-events:none}
+.editing .app{touch-action:none}.editing .app .ic{animation:jig .25s infinite alternate ease-in-out}
+@keyframes jig{from{transform:rotate(-2deg)}to{transform:rotate(2deg)}}
+@media (prefers-reduced-motion:reduce){.editing .app .ic{animation:none}}
+#edone{position:absolute;top:calc(var(--sat,0px) + 48px);right:16px;z-index:40;border:0;border-radius:16px;padding:8px 18px;font-weight:700;background:#FFF6E8;color:#2b2118}
+</style>
+<script>
+/* ---------- Home screen: long-press to rearrange ---------- */
+(()=>{const Z=['grid','grid2','dock'],scr=$('#screen');let el,timer,sx,sy,ox,oy,drag=false,edit=false,held=false;
+ const order=()=>store.get('fhorder',{});
+ function apply(){const o=order();Z.forEach(z=>{const c=$('#'+z);(o[z]||[]).forEach(id=>{const a=c.querySelector(`[data-app="${id}"]`);if(a)c.appendChild(a)})})}
+ const save=()=>{const o={};Z.forEach(z=>o[z]=[...$('#'+z).querySelectorAll('.app')].map(a=>a.dataset.app));store.set('fhorder',o)};
+ const prev=buildHome;buildHome=()=>{prev();apply()};apply();
+ function begin(){edit=held=drag=true;scr.classList.add('editing');el.style.zIndex=30;
+  if(!$('#edone')){const d=document.createElement('button');d.id='edone';d.textContent='Done';d.onclick=()=>{edit=false;scr.classList.remove('editing');d.remove()};scr.appendChild(d)}}
+ addEventListener('pointerdown',e=>{held=false;const a=e.target.closest&&e.target.closest('#grid .app,#grid2 .app,#dock .app');if(!a)return;
+  el=a;sx=ox=e.clientX;sy=oy=e.clientY;if(edit)begin();else timer=setTimeout(begin,500)},true);
+ addEventListener('pointermove',e=>{if(!el)return;
+  if(!drag){if(Math.hypot(e.clientX-sx,e.clientY-sy)>10){clearTimeout(timer);el=null}return}
+  e.stopImmediatePropagation();
+  const move=()=>el.style.transform=`translate(${e.clientX-ox}px,${e.clientY-oy}px)`;move();
+  const t=document.elementsFromPoint(e.clientX,e.clientY).map(n=>n.closest('.app')).find(n=>n&&n!==el&&n.parentNode===el.parentNode);
+  if(t){const a=[...el.parentNode.children],r=el.getBoundingClientRect(),tx=e.clientX-ox,ty=e.clientY-oy;
+   el.parentNode.insertBefore(el,a.indexOf(el)<a.indexOf(t)?t.nextSibling:t);
+   el.style.transform='';const n=el.getBoundingClientRect();ox+=n.left-(r.left-tx);oy+=n.top-(r.top-ty);move()}},true);
+ const end=()=>{clearTimeout(timer);if(el&&drag){el.style.transform=el.style.zIndex='';save()}el=null;drag=false};
+ addEventListener('pointerup',end,true);addEventListener('pointercancel',end,true);
+ ['touchstart','touchmove','touchend','mousemove'].forEach(t=>addEventListener(t,e=>{if(drag){e.stopImmediatePropagation();if(t==='touchmove')e.preventDefault()}},{capture:true,passive:false}));
+ addEventListener('click',e=>{if((edit||held)&&e.target.closest('.app')){e.stopImmediatePropagation();e.preventDefault();held=false}},true);
+ addEventListener('contextmenu',e=>{if(e.target.closest('.app'))e.preventDefault()},true);
+})();
+</script>
 </body>
 </html>
