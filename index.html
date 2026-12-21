@@ -176,6 +176,7 @@ const store={get:(k,d)=>{try{return JSON.parse(localStorage.getItem('fhone:'+k))
 const isSA=()=>navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
 const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent);
 function fit(){
+  if(document.documentElement.classList.contains('phone')&&document.activeElement&&document.activeElement.matches('#appwin input'))return;   // don't shrink the phone for the keyboard
   const mode=(store.get('fhcfg',{})||{}).mode||'auto';
   const small=Math.min(screen.width,screen.height)<=600,touch=matchMedia('(pointer:coarse)').matches;
   const phone=mode==='phone'||(mode==='auto'&&touch&&small);
@@ -692,6 +693,22 @@ function pinEnd(list,input){
   later();input.addEventListener('focus',later);
   if(window.ResizeObserver)new ResizeObserver(end).observe(list);
 }
+
+/* keyboard out: squeeze the open chat into the part of the screen that is still visible */
+function kbFit(){
+  const vv=window.visualViewport,w=$('#appwin'),a=document.activeElement;if(!vv||!w)return;
+  let top='',bottom='';
+  if(a&&a.matches('#mi,#ti')){
+    const r=$('#stage').getBoundingClientRect(),s=r.width/390;
+    top=Math.max(0,(vv.offsetTop-r.top)/s)+'px';
+    bottom=Math.max(0,(r.bottom-vv.offsetTop-vv.height)/s)+'px';
+  }
+  w.style.top=top;w.style.bottom=bottom;
+}
+const kbLater=()=>[0,120,350,700].forEach(t=>setTimeout(kbFit,t));
+if(window.visualViewport){visualViewport.addEventListener('resize',kbFit);visualViewport.addEventListener('scroll',kbFit)}
+addEventListener('focusin',kbLater);addEventListener('focusout',()=>{kbLater();setTimeout(()=>{if(!document.activeElement.matches('input'))fit()},400)});
+{const st=document.createElement('style');st.textContent='#msgs>:first-child,#ms>:first-child{margin-top:auto}';document.head.appendChild(st)}
 
 /* ---- Messages ---- */
 APPS.messages=(b)=>{
