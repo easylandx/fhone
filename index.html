@@ -683,12 +683,202 @@ APPS.messages=(b)=>{
 };
 
 /* ---- Maps ---- */
+/* ---- Maps: OpenStreetMap tiles drawn by hand (no library). Search + reverse lookup: Nominatim. Driving routes: OSRM demo server ---- */
 APPS.maps=(b)=>{
-  b.style.background='#e8eadb';
-  b.innerHTML=`<div style="position:absolute;inset:0;background:#eaeadc;overflow:hidden"><svg width="100%" height="100%" viewBox="0 0 390 850" preserveAspectRatio="xMidYMid slice"><rect width="390" height="850" fill="#ecebdf"/><rect x="20" y="520" width="150" height="110" rx="10" fill="#c9e7b3"/><rect x="230" y="190" width="140" height="120" rx="10" fill="#c9e7b3"/><path d="M-10 700C80 640 160 720 250 660S380 600 400 620V860H-10z" fill="#a8d4f5"/><g stroke="#fff" stroke-width="12" fill="none"><path d="M-10 330 400 280"/><path d="M130-10 190 860"/><path d="M-10 560 400 500"/><path d="M300-10 260 860"/></g><g stroke="#fff" stroke-width="6" fill="none"><path d="M-10 190 400 170"/><path d="M60-10 80 860"/><path d="M-10 440 400 420"/><path d="M360-10 330 860"/></g><g stroke="#ffd36b" stroke-width="3" fill="none"><path d="M-10 330 400 280" stroke-dasharray="0"/></g></svg>
-  <div style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)"><div style="width:22px;height:22px;border-radius:50%;background:#007aff;border:3px solid #fff;box-shadow:0 0 0 12px rgba(0,122,255,.2)"></div></div></div>
-  <div style="position:absolute;bottom:0;left:0;right:0;background:#fff;border-radius:22px 22px 0 0;padding:10px 16px 40px;box-shadow:0 -4px 20px rgba(0,0,0,.15)"><div style="width:40px;height:5px;background:#ccc;border-radius:3px;margin:0 auto 12px"></div><div style="background:#eeeef0;border-radius:12px;padding:12px 14px;display:flex;gap:10px;color:#8e8e93"><span>🔍</span><input placeholder="Search Maps" style="background:transparent;flex:1;font-size:17px;user-select:text"></div><div style="display:flex;gap:14px;margin-top:14px;font-size:13px;text-align:center">${[['🏠','Home'],['💼','Work'],['☕','Coffee'],['⛽','Gas']].map(x=>`<div style="flex:1"><div style="font-size:24px;background:#eeeef0;border-radius:50%;width:52px;height:52px;display:flex;align-items:center;justify-content:center;margin:0 auto 4px">${x[0]}</div>${x[1]}</div>`).join('')}</div></div>`;
+  const V=window.MPV=window.MPV||{cu:0.5,cv:0.5,z:2,init:false,pin:null,route:null,me:null};
+  if(!V.init){const u=(-3.7038+180)/360,s=Math.sin(40.4168*Math.PI/180);V.cu=u;V.cv=.5-Math.log((1+s)/(1-s))/(4*Math.PI);V.z=11;V.init=true}   // first view: Madrid, until we find where you are
+  const ll2uv=(lat,lon)=>{const s=Math.sin(Math.max(-85,Math.min(85,lat))*Math.PI/180);return [(lon+180)/360,.5-Math.log((1+s)/(1-s))/(4*Math.PI)]};
+  const uv2ll=(u,v)=>{const n=Math.PI-2*Math.PI*v;return [180/Math.PI*Math.atan(.5*(Math.exp(n)-Math.exp(-n))),u*360-180]};
+  const mi=/^en-(US|GB)/i.test(navigator.language||'');
+  const fmtD=m=>mi?(m<160?Math.round(m*3.281)+' ft':(m/1609.34).toFixed(1)+' mi'):(m<1000?Math.round(m)+' m':(m/1000).toFixed(m<10000?1:0)+' km');
+  const fmtT=s=>{const m=Math.max(1,Math.round(s/60));return m<60?m+' min':Math.floor(m/60)+' h '+(m%60?m%60+' min':'')};
+  b.style.background='#aad3df';
+  b.innerHTML=`<div id="mp" style="position:absolute;inset:0;z-index:0;isolation:isolate;overflow:hidden;background:#e8e6df;touch-action:none;cursor:grab;user-select:none">
+    <div id="tl" style="position:absolute;inset:0;z-index:0;isolation:isolate"></div>
+    <svg id="rt" style="position:absolute;inset:0;z-index:1;width:100%;height:100%;pointer-events:none;overflow:visible"><path id="rp1" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path id="rp2" fill="none" stroke="#1a73e8" stroke-width="5.500" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div id="mk" style="position:absolute;inset:0;z-index:2;pointer-events:none"></div></div>
+  <div id="sb" style="position:absolute;left:12px;right:12px;top:max(58px,calc(var(--sat,0px) + 14px));z-index:8;background:#fff;border-radius:12px;box-shadow:0 2px 12px rgba(0,0,0,.22);overflow:hidden">
+    <div style="display:flex;align-items:center;gap:8px;padding:0 12px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8e8e93" stroke-width="2.200" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="mq" placeholder="Search Maps" autocomplete="off" style="flex:1;min-width:0;border:0;outline:0;background:none;font-size:16px;padding:11px 0;color:#000"><span id="mx" style="display:none;color:#8e8e93;font-size:20px;cursor:pointer;padding:0 2px">×</span></div><div id="mres"></div></div>
+  <div id="mbt" style="position:absolute;right:12px;top:calc(max(58px,calc(var(--sat,0px) + 14px)) + 64px);z-index:7;display:flex;flex-direction:column;gap:10px">
+    ${[['mloc','<path d="M3 11 21 3l-8 18-2-8z" fill="none" stroke="#007aff" stroke-width="2" stroke-linejoin="round"/>'],['mzi','<path d="M12 5v14M5 12h14" stroke="#333" stroke-width="2.200" stroke-linecap="round"/>'],['mzo','<path d="M5 12h14" stroke="#333" stroke-width="2.200" stroke-linecap="round"/>']].map(x=>`<div id="${x[0]}" style="width:44px;height:44px;border-radius:12px;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.22);display:flex;align-items:center;justify-content:center;cursor:pointer"><svg width="22" height="22" viewBox="0 0 24 24">${x[1]}</svg></div>`).join('')}</div>
+  <div id="mat" style="position:absolute;left:8px;bottom:30px;z-index:9;font-size:10.500px;background:rgba(255,255,255,.78);padding:1px 5px;border-radius:4px"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener" style="color:#333;text-decoration:none">© OpenStreetMap contributors</a></div>
+  <div id="mcard" style="position:absolute;left:0;right:0;bottom:0;z-index:8;background:#fff;border-radius:20px 20px 0 0;padding:14px 18px calc(28px + var(--sab,0px));box-shadow:0 -4px 20px rgba(0,0,0,.18);display:none"></div>`;
+  const q=s=>b.querySelector(s),mp=q('#mp'),tl=q('#tl'),mk=q('#mk'),card=q('#mcard'),at=q('#mat');
+  let W=0,H=0,dirty=false,gone=false,fly=null,lastZ=null,zChange=0,curLv=null;
+  const tiles=new Map();
+  const sc=()=>256*Math.pow(2,V.z);
+  const toS=(u,v)=>[W/2+(u-V.cu)*sc(),H/2+(v-V.cv)*sc()];
+  const fromS=(x,y)=>[V.cu+(x-W/2)/sc(),V.cv+(y-H/2)/sc()];
+  const clampV=()=>{V.z=Math.max(2,Math.min(19,V.z));V.cv=Math.max(0,Math.min(1,V.cv));V.cu=((V.cu%1)+1)%1};
+  const zoomAt=(x,y,nz)=>{const [u,v]=fromS(x,y);V.z=Math.max(2,Math.min(19,nz));V.cu=u-(x-W/2)/sc();V.cv=v-(y-H/2)/sc();clampV();draw()};
+  const draw=()=>{if(!dirty&&!gone){dirty=true;requestAnimationFrame(render)}};
+
+  function render(){
+    dirty=false;if(gone)return;
+    W=mp.clientWidth;H=mp.clientHeight;if(!W||!H)return;
+    const zt=Math.max(0,Math.min(19,Math.round(V.z))),n=Math.pow(2,zt),S=sc();
+    const u0=V.cu-W/2/S,u1=V.cu+W/2/S,v0=V.cv-H/2/S,v1=V.cv+H/2/S;
+    const need=new Set();
+    // while the zoom is still changing (pinch, wheel, fly-to) do not request tiles for the levels we only pass through
+    if(V.z!==lastZ){lastZ=V.z;zChange=Date.now()}
+    const settling=curLv!==null&&zt!==curLv&&Date.now()-zChange<160;
+    if(settling)setTimeout(draw,170);else curLv=zt;
+    for(let ty=Math.max(0,Math.floor(v0*n));ty<=Math.min(n-1,Math.floor(v1*n));ty++)for(let tx=Math.floor(u0*n);tx<=Math.floor(u1*n);tx++){
+      const k=zt+'/'+tx+'/'+ty;need.add(k);
+      if(!tiles.has(k)&&!settling){
+        const im=new Image();im.draggable=false;im.alt='';im.decoding='async';
+        im.style.cssText='position:absolute;display:block;max-width:none;user-select:none;pointer-events:none';
+        im.style.zIndex=zt;im.src=`https://tile.openstreetmap.org/${zt}/${((tx%n)+n)%n}/${ty}.png`;
+        im.onload=()=>{im.dataset.ok=1;im.style.background='';draw()};
+        tl.appendChild(im);tiles.set(k,{im,zt,tx,ty});
+      }
+    }
+    // place tiles; drop the ones we no longer need (old zoom levels stay until the new ones have loaded)
+    const allLoaded=!settling&&[...need].every(k=>tiles.has(k)&&tiles.get(k).im.dataset.ok);
+    tiles.forEach((t,k)=>{
+      const size=256*Math.pow(2,V.z-t.zt),l=W/2+(t.tx/Math.pow(2,t.zt)-V.cu)*S,tp=H/2+(t.ty/Math.pow(2,t.zt)-V.cv)*S;
+      const off=l>W+40||l+size<-40||tp>H+40||tp+size<-40;
+      if(!need.has(k)&&(t.zt===zt||allLoaded||off)){t.im.remove();tiles.delete(k);return}
+      t.im.style.left=l+'px';t.im.style.top=tp+'px';t.im.style.width=t.im.style.height=(size+.5)+'px';
+    });
+    // wrap the world horizontally for the pin, my dot and the route
+    const wx=(u)=>{let x=W/2+(u-V.cu)*S;const w=S;while(x-W/2>w/2)x-=w;while(x-W/2<-w/2)x+=w;return x};
+    let h='';
+    if(V.me){const [u,v]=ll2uv(V.me.lat,V.me.lon);h+=`<div style="position:absolute;left:${wx(u)}px;top:${H/2+(v-V.cv)*S}px;width:0;height:0"><div style="position:absolute;left:-19px;top:-19px;width:38px;height:38px;border-radius:50%;background:rgba(0,122,255,.2)"></div><div style="position:absolute;left:-9px;top:-9px;width:18px;height:18px;border-radius:50%;background:#007aff;border:3px solid #fff;box-sizing:border-box;box-shadow:0 1px 4px rgba(0,0,0,.4)"></div></div>`}
+    if(V.pin){const [u,v]=ll2uv(V.pin.lat,V.pin.lon);h+=`<div id="mpin" style="position:absolute;left:${wx(u)}px;top:${H/2+(v-V.cv)*S}px;width:0;height:0;pointer-events:auto;cursor:pointer"><svg width="34" height="44" viewBox="0 0 34 44" style="position:absolute;left:-17px;top:-42px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.4))"><path d="M17 1C8.200 1 1 8 1 16.500 1 28 17 43 17 43s16-15 16-26.500C33 8 25.800 1 17 1z" fill="#ff3b30" stroke="#c4271d" stroke-width="1"/><circle cx="17" cy="16.500" r="6" fill="#fff"/></svg></div>`}
+    mk.innerHTML=h;
+    const rp=V.route;
+    if(rp){const d=rp.pts.map((p,i)=>(i?'L':'M')+wx(p[0]).toFixed(1)+' '+(H/2+(p[1]-V.cv)*S).toFixed(1)).join('');q('#rp1').setAttribute('d',d);q('#rp2').setAttribute('d',d)}
+    else{q('#rp1').setAttribute('d','');q('#rp2').setAttribute('d','')}
+    at.style.bottom=(card.style.display==='none'?30:card.offsetHeight+6)+'px';
+    q('#mbt').style.display=card.style.display==='none'||card.offsetHeight<260?'flex':'none';
+  }
+  new ResizeObserver(()=>draw()).observe(mp);
+
+  /* animated move to a place */
+  function flyTo(lat,lon,z){
+    const [u,v]=ll2uv(lat,lon),s={u:V.cu,v:V.cv,z:V.z},t0=performance.now();
+    const k=fly={};
+    (function step(now){
+      if(gone||fly!==k)return;
+      const p=Math.min(1,(now-t0)/550),e=1-Math.pow(1-p,3);
+      let du=u-s.u;if(du>.5)du-=1;if(du<-.5)du+=1;
+      V.cu=s.u+du*e;V.cv=s.v+(v-s.v)*e;V.z=s.z+(z-s.z)*e;clampV();draw();
+      if(p<1)requestAnimationFrame(step);
+    })(t0);
+  }
+  /* where am I */
+  function locate(go){
+    return new Promise(res=>{
+      if(!navigator.geolocation){res(false);return}
+      navigator.geolocation.getCurrentPosition(p=>{V.me={lat:p.coords.latitude,lon:p.coords.longitude};if(go)flyTo(V.me.lat,V.me.lon,Math.max(V.z,15));draw();res(true)},
+        ()=>{if(go)toast('<span>Turn on Location for this site to see where you are</span>',3000);res(false)},{enableHighAccuracy:true,timeout:10000,maximumAge:30000});
+    });
+  }
+
+  /* touch / mouse: drag, pinch, wheel, double tap, long press to drop a pin */
+  const P=new Map();let pinch=null,lp=null,tapT=0,tapX=0,tapY=0,moved=false,t0=0,sp=[0,0];
+  const pos=e=>{const r=mp.getBoundingClientRect(),k=SC();return [(e.clientX-r.left)/k,(e.clientY-r.top)/k]};
+  mp.addEventListener('pointerdown',e=>{
+    fly=null;mp.setPointerCapture(e.pointerId);P.set(e.pointerId,pos(e));mp.style.cursor='grabbing';
+    if(P.size===1){moved=false;t0=Date.now();const [x,y]=pos(e);sp=[x,y];lp=setTimeout(()=>{if(!moved&&P.size===1){const [u,v]=fromS(x,y),[la,lo]=uv2ll(u,v);dropPin(la,lo)}},650)}
+    if(P.size===2){clearTimeout(lp);moved=true;const [a,c]=[...P.values()],mx=(a[0]+c[0])/2,my=(a[1]+c[1])/2;pinch={d:Math.hypot(a[0]-c[0],a[1]-c[1])||1,z:V.z,uv:fromS(mx,my)}}
+  });
+  mp.addEventListener('pointermove',e=>{
+    if(!P.has(e.pointerId))return;const [x,y]=pos(e),o=P.get(e.pointerId);
+    if(P.size===1){
+      if(!moved&&Math.hypot(x-sp[0],y-sp[1])>4){moved=true;clearTimeout(lp)}
+      V.cu-=(x-o[0])/sc();V.cv-=(y-o[1])/sc();clampV();P.set(e.pointerId,[x,y]);draw()}
+    else if(P.size===2&&pinch){P.set(e.pointerId,[x,y]);const [a,c]=[...P.values()],mx=(a[0]+c[0])/2,my=(a[1]+c[1])/2,d=Math.hypot(a[0]-c[0],a[1]-c[1])||1;
+      V.z=Math.max(2,Math.min(19,pinch.z+Math.log2(d/pinch.d)));V.cu=pinch.uv[0]-(mx-W/2)/sc();V.cv=pinch.uv[1]-(my-H/2)/sc();clampV();draw()}
+  });
+  const up=e=>{
+    if(!P.has(e.pointerId))return;const [x,y]=P.get(e.pointerId);P.delete(e.pointerId);clearTimeout(lp);mp.style.cursor='grab';
+    if(P.size<2)pinch=null;
+    if(P.size===0&&!moved&&Date.now()-t0<400){
+      const now=Date.now();
+      if(now-tapT<320&&Math.hypot(x-tapX,y-tapY)<30){tapT=0;flyTo(...uv2ll(...fromS(x,y)),Math.round(V.z)+1)}
+      else{tapT=now;tapX=x;tapY=y;closeRes();q('#mq').blur()}
+    }
+  };
+  mp.addEventListener('pointerup',up);mp.addEventListener('pointercancel',up);
+  mp.addEventListener('wheel',e=>{e.preventDefault();const [x,y]=pos(e);zoomAt(x,y,V.z-e.deltaY*.0018)},{passive:false});
+  q('#mzi').onclick=()=>flyTo(...uv2ll(V.cu,V.cv),Math.round(V.z)+1);
+  q('#mzo').onclick=()=>flyTo(...uv2ll(V.cu,V.cv),Math.round(V.z)-1);
+  q('#mloc').onclick=()=>locate(true);
+  b.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#mpin'))showCard()});
+
+  /* search (on Enter: the Nominatim usage policy forbids search-as-you-type) */
+  const mq=q('#mq'),mres=q('#mres'),mx=q('#mx');
+  const closeRes=()=>{mres.innerHTML=''};
+  mq.oninput=()=>{mx.style.display=mq.value?'block':'none';if(!mq.value)closeRes()};
+  mx.onclick=()=>{mq.value='';mx.style.display='none';closeRes()};
+  mq.onkeydown=async e=>{
+    if(e.key!=='Enter')return;const v=mq.value.trim();if(v.length<2)return;mq.blur();
+    mres.innerHTML='<div style="padding:12px 14px;color:#8e8e93;font-size:14px;border-top:.5px solid #e5e5ea">Searching…</div>';
+    try{
+      const r=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&addressdetails=0&accept-language='+encodeURIComponent(navigator.language||'en')+'&q='+encodeURIComponent(v));
+      const j=await r.json();if(gone)return;
+      mres.innerHTML=j.length?j.map((x,i)=>{const nm=x.name||x.display_name.split(',')[0],rest=x.display_name.split(',').slice(x.name?1:1).join(',').trim();
+        return `<div class="mr" data-i="${i}" style="padding:10px 14px;border-top:.5px solid #e5e5ea;cursor:pointer"><div style="font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${phE(nm)}</div><div style="font-size:12.500px;color:#8e8e93;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${phE(rest)}</div></div>`}).join(''):'<div style="padding:12px 14px;color:#8e8e93;font-size:14px;border-top:.5px solid #e5e5ea">No results</div>';
+      mres.querySelectorAll('.mr').forEach(el=>el.onclick=()=>{
+        const x=j[+el.dataset.i],bb=x.boundingbox?x.boundingbox.map(Number):null;
+        V.route=null;V.pin={lat:+x.lat,lon:+x.lon,name:x.name||x.display_name.split(',')[0],addr:x.display_name};
+        closeRes();mq.value=V.pin.name;
+        let z=16;if(bb){const [a,b2]=ll2uv(bb[1],bb[2]),[c,d]=ll2uv(bb[0],bb[3]);const du=Math.max(Math.abs(c-a),1e-7),dv=Math.max(Math.abs(d-b2),1e-7);z=Math.max(3,Math.min(17,Math.log2(Math.min(W*.8/du,H*.35/dv)/256)))}
+        flyTo(+x.lat,+x.lon,z);showCard();
+      });
+    }catch(err){mres.innerHTML='<div style="padding:12px 14px;color:#8e8e93;font-size:14px;border-top:.5px solid #e5e5ea">Can’t search right now. Check your connection.</div>'}
+  };
+
+  /* pin + card + directions */
+  async function dropPin(lat,lon){
+    V.route=null;V.pin={lat,lon,name:'Dropped pin',addr:lat.toFixed(5)+', '+lon.toFixed(5)};showCard();draw();
+    try{
+      const r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&accept-language=${encodeURIComponent(navigator.language||'en')}&lat=${lat}&lon=${lon}`);
+      const j=await r.json();if(gone||!V.pin||V.pin.lat!==lat)return;
+      if(j&&j.display_name){V.pin.name=j.name||j.display_name.split(',')[0];V.pin.addr=j.display_name;showCard()}
+    }catch(e){}
+  }
+  function showCard(){
+    card.style.display='block';
+    if(V.route){
+      card.innerHTML=`<div style="display:flex;align-items:center;justify-content:space-between;gap:12px"><div style="min-width:0"><div style="font-size:24px;font-weight:700">${fmtT(V.route.dur)}</div><div style="font-size:14px;color:#8e8e93">${fmtD(V.route.dist)} · Driving · to ${phE(V.pin?V.pin.name:'')}</div></div><div id="mend" style="flex:none;background:#ff3b30;color:#fff;font-weight:600;font-size:16px;padding:10px 20px;border-radius:22px;cursor:pointer">End</div></div>`;
+      q('#mend').onclick=()=>{V.route=null;showCard();draw()};
+    }else if(V.pin){
+      card.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><div style="min-width:0"><div style="font-size:22px;font-weight:700">${phE(V.pin.name)}</div><div style="font-size:13.500px;color:#8e8e93;margin-top:2px;line-height:1.35;max-height:54px;overflow:hidden">${phE(V.pin.addr)}</div></div><div id="mcl" style="flex:none;width:28px;height:28px;border-radius:50%;background:#e9e9ee;color:#8e8e93;display:flex;align-items:center;justify-content:center;font-size:18px;cursor:pointer">×</div></div>
+      <div style="display:flex;gap:10px;margin-top:14px"><div id="mdr" style="flex:1;background:#007aff;color:#fff;font-weight:600;font-size:16px;padding:11px 0;text-align:center;border-radius:12px;cursor:pointer">Directions</div></div>`;
+      q('#mcl').onclick=()=>{V.pin=null;card.style.display='none';draw()};
+      q('#mdr').onclick=directions;
+    }else card.style.display='none';
+    draw();
+  }
+  async function directions(){
+    const btn=q('#mdr');if(btn)btn.textContent='Finding route…';
+    if(!V.me)await locate(false);
+    if(!V.me){toast('<span>Turn on Location to get directions from where you are</span>',3200);showCard();return}
+    try{
+      const a=V.me,p=V.pin;
+      const r=await fetch(`https://router.project-osrm.org/route/v1/driving/${a.lon},${a.lat};${p.lon},${p.lat}?overview=full&geometries=geojson`);
+      const j=await r.json();if(gone)return;
+      if(!j.routes||!j.routes[0])throw new Error('none');
+      const R=j.routes[0];
+      V.route={pts:R.geometry.coordinates.map(c=>ll2uv(c[1],c[0])),dist:R.distance,dur:R.duration};
+      let mnu=1,mxu=0,mnv=1,mxv=0;V.route.pts.forEach(([u,v])=>{mnu=Math.min(mnu,u);mxu=Math.max(mxu,u);mnv=Math.min(mnv,v);mxv=Math.max(mxv,v)});
+      const du=Math.max(mxu-mnu,1e-7),dv=Math.max(mxv-mnv,1e-7);
+      showCard();
+      const z=Math.max(3,Math.min(17,Math.log2(Math.min(W*.8/du,(H-card.offsetHeight-140)/dv)/256)));
+      const [la,lo]=uv2ll((mnu+mxu)/2,(mnv+mxv)/2+ (card.offsetHeight/2-40)/(256*Math.pow(2,z)));
+      flyTo(la,lo,z);
+    }catch(e){toast('<span>No driving route found</span>',2800);showCard()}
+  }
+
+  cleanup=()=>{gone=true;fly=null;clearTimeout(lp)};
+  if(V.pin)showCard();
+  draw();
+  if(!V.located){V.located=true;locate(false).then(ok=>{if(ok&&!gone&&!V.pin)flyTo(V.me.lat,V.me.lon,15)})}
 };
+KILL.maps=()=>{window.MPV=null};
 
 /* ---- App Store ---- */
 APPS.appstore=(b)=>{
@@ -1237,6 +1427,7 @@ APPS.help=(b,id,back)=>{
   ['Sound needs a first tap','Browsers block sound until you touch the page once. If a call is silent, tap the screen and try again.'],
   ['Vibration','iPhones do not let web pages vibrate. The setting works on Android phones only.'],
   ['Full screen on iPhone','In Safari, tap Share → Add to Home Screen, then open it from there.'],
+  ['Maps','A real OpenStreetMap you can drag, pinch and double-tap to zoom. Type a place and press Enter to search, tap a result to drop a pin, or press and hold anywhere on the map to drop one yourself. The arrow shows where you are (it asks for location permission), and Directions draws a driving route from you to the pin. Map data © OpenStreetMap contributors.'],
   ['Photos','Shows real photos from Wikimedia Commons, new ones each time, and loads more as you scroll. Tap a photo to open it and swipe to move between photos; the caption shows the photographer and licence. Albums has themes and your Camera Roll, and Search finds pictures by keyword. Photos you take with the Camera app appear first in the Library.'],
   ['Weather','Real weather for where you are (it asks for location permission the first time) and for any city you search. Tap the list button to add or remove cities, and tap °C / °F to switch units. Data comes from Open-Meteo.'],
   ['Your data','Chats, recents and settings are saved in this browser only.']])+
