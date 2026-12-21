@@ -2684,5 +2684,31 @@ APPS.director=b=>{let more=false,iv;
 const _bh=buildHome;buildHome=()=>{_bh();$('#grid').insertAdjacentHTML('beforeend',appHTML('director'));const a=$('#grid [data-app=director]');a.onclick=()=>openApp('director')};
 buildHome();
 </script>
+<script>
+/* ---------- Friends: pretend social feed ---------- */
+NAMES.friends='Friends';
+ICONS.friends=()=>'<svg width="62" height="62" viewBox="0 0 62 62" style="display:block"><rect width="62" height="62" rx="14" fill="#0F766E"/><circle cx="23" cy="23" r="8" fill="#fff"/><circle cx="42" cy="26" r="6.5" fill="#FFD58A"/><path d="M9 48c0-18 28-18 28 0z" fill="#fff"/><path d="M39 48c0-5-1-8-3-11 7-5 17 0 17 11z" fill="#FFD58A"/></svg>';
+APPS.friends=b=>{
+ const P=store.get('fhfriends',null)||[
+  {n:'Mom',c:'#B93A27',t:'2 h',x:'The lemon tree finally has lemons! 🍋',l:14,k:['So pretty!']},
+  {n:'Alex',c:'#2563a8',t:'4 h',x:'Who is free for a bike ride on Sunday?',l:6,k:['Me!','Only if there is coffee after']},
+  {n:'Laura',c:'#7a3fa0',t:'Yesterday',x:'New haircut. No regrets (yet).',l:31,k:['Love it']}];
+ const save=()=>store.set('fhfriends',P),av=(n,c)=>`<div style="width:42px;height:42px;border-radius:50%;background:${c};color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;flex:none">${esc(n[0])}</div>`;
+ const F='flex:1;min-width:0;min-height:44px;padding:8px 14px;font-size:16px;border:1px solid #e3d3bb;border-radius:22px;background:#fff;color:#2b2118;user-select:text';
+ const B='min-height:44px;border:0;border-radius:22px;padding:0 16px;font-weight:700;background:#0F766E;color:#fff';
+ let open=null;
+ function draw(){const y=b.querySelector('#fsc'),top=y?y.scrollTop:0;b.style.background='#FFF6E8';
+  b.innerHTML=`<div id="fsc" style="flex:1;overflow:auto;padding:62px 14px 40px;color:#2b2118"><h1 style="margin:0 0 12px">Friends</h1><div style="display:flex;gap:8px;margin-bottom:14px"><input id="fnew" placeholder="What’s on your mind?" style="${F}"><button id="fpost" style="${B}">Post</button></div>`+
+  P.map((p,i)=>`<div style="background:#fff;border-radius:18px;padding:14px;margin-bottom:12px"><div style="display:flex;gap:10px;align-items:center">${av(p.n,p.c)}<div><b>${esc(p.n)}</b><div style="font-size:12px;color:#76624c">${p.t}</div></div></div><p style="margin:10px 0;line-height:1.4">${esc(p.x)}</p><div style="display:flex;gap:8px"><button data-like="${i}" style="${B};flex:1;background:${p.me?'#0F766E':'#F6EAD8'};color:${p.me?'#fff':'#2b2118'}">👍 ${p.l}</button><button data-com="${i}" style="${B};flex:1;background:#F6EAD8;color:#2b2118">💬 ${p.k.length}</button></div>${open===i?p.k.map(k=>`<div style="background:#F6EAD8;border-radius:14px;padding:8px 12px;margin-top:8px">${esc(k)}</div>`).join('')+`<div style="display:flex;gap:8px;margin-top:8px"><input id="fc" placeholder="Write a comment" style="${F}"><button id="fsend" style="${B}">Send</button></div>`:''}</div>`).join('')+`</div>`;
+  b.querySelector('#fsc').scrollTop=top;
+  b.querySelector('#fpost').onclick=()=>{const x=b.querySelector('#fnew').value.trim();if(!x)return;const p={n:'You',c:'#76624c',t:'Now',x,l:0,k:[]};P.unshift(p);open=null;save();draw();
+   setTimeout(()=>{p.l+=3;p.k.push('Love this!');save();toast('<span>👍 Friends reacted to your post</span>',2500);if(b.querySelector('#fsc')&&!b.querySelector('input:focus'))draw()},4000)};
+  b.querySelectorAll('[data-like]').forEach(e=>e.onclick=()=>{const p=P[e.dataset.like];p.me=!p.me;p.l+=p.me?1:-1;save();draw()});
+  b.querySelectorAll('[data-com]').forEach(e=>e.onclick=()=>{open=open===+e.dataset.com?null:+e.dataset.com;draw()});
+  const s=b.querySelector('#fsend');if(s)s.onclick=()=>{const x=b.querySelector('#fc').value.trim();if(x){P[open].k.push(x);save();draw()}}}
+ draw()};
+const _bh2=buildHome;buildHome=()=>{_bh2();$('#grid').insertAdjacentHTML('beforeend',appHTML('friends'));$('#grid [data-app=friends]').onclick=()=>openApp('friends')};
+buildHome();
+</script>
 </body>
 </html>
