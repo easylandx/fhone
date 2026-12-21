@@ -2733,5 +2733,37 @@ APPS.friends=b=>{
 const _bh2=buildHome;buildHome=()=>{_bh2();$('#grid').insertAdjacentHTML('beforeend',appHTML('friends'));$('#grid [data-app=friends]').onclick=()=>openApp('friends')};
 buildHome();
 </script>
+<script>
+/* ---------- Network: pretend professional network ---------- */
+NAMES.network='Network';
+ICONS.network=()=>'<svg width="62" height="62" viewBox="0 0 62 62" style="display:block"><rect width="62" height="62" rx="14" fill="#6D3B8E"/><path d="M23 20v-4q0-4 4-4h8q4 0 4 4v4" fill="none" stroke="#fff" stroke-width="4"/><rect x="11" y="20" width="40" height="29" rx="6" fill="#fff"/><path d="M11 32h40" stroke="#6D3B8E" stroke-width="3"/><rect x="27" y="28" width="8" height="8" rx="2" fill="#FFC857"/></svg>';
+APPS.network=b=>{
+ const S=store.get('fhnet',null)||{name:'You',head:'Add your headline',about:'Tell people what you do.',inv:[['Marta Ruiz','Product designer'],['Ken Ito','Marketing lead']],applied:[],
+  p:[{n:'Sofia Marin',h:'Recruiter',x:'We are hiring a front-end developer. Remote friendly.',l:42},{n:'Daniel Cole',h:'Founder at a small studio',x:'Lesson of the week: ship the small version first.',l:128},{n:'Laura Vega',h:'Project manager',x:'Happy to share that I have started a new role!',l:96}]};
+ const jobs=[['Front-end developer','Studio Norte','Remote'],['UX designer','Bright Co','Madrid'],['Community manager','Casa Verde','Hybrid']];
+ const save=()=>store.set('fhnet',S),F='width:100%;min-height:44px;padding:8px 12px;font-size:16px;border:1px solid #e3d3bb;border-radius:12px;background:#fff;color:#2b2118;user-select:text';
+ const bt=(a,t,on)=>`<button ${a} style="flex:1;min-height:44px;border:0;border-radius:12px;padding:0 8px;font-weight:700;background:${on?'#6D3B8E':'#F6EAD8'};color:${on?'#fff':'#2b2118'}">${t}</button>`;
+ const card=h=>`<div style="background:#fff;border-radius:16px;padding:14px;margin-bottom:12px">${h}</div>`,row=h=>`<div style="display:flex;gap:8px;margin-top:8px">${h}</div>`;
+ const who=(n,h)=>`<b>${esc(n)}</b><div style="font-size:13px;color:#76624c">${esc(h)}</div>`;
+ let tab='Feed',tm=[];
+ function draw(){b.style.background='#FFF6E8';let h='';
+  if(tab==='Feed')h=card(`<textarea id="nnew" placeholder="Share an update" style="${F}"></textarea>${row(bt('id="npost"','Post',1))}`)+S.p.map((p,i)=>card(who(p.n,p.h)+`<p style="line-height:1.4">${esc(p.x)}</p>`+row(bt(`data-like="${i}"`,'👏 '+p.l,p.me)+bt(`data-cg="${i}"`,p.cg?'Sent':'Congratulate',p.cg)))).join('');
+  else if(tab==='People')h=S.inv.map((v,i)=>card(who(v[0],v[1]+' wants to connect')+row(bt(`data-ok="${i}"`,'Accept',1)+bt(`data-no="${i}"`,'Ignore')))).join('')||card('No pending invitations.');
+  else if(tab==='Jobs')h=jobs.map((j,i)=>{const on=S.applied.includes(i);return card(who(j[0],j[1]+', '+j[2])+row(bt(`data-job="${i}"`,on?'Applied':'Apply',!on)))}).join('');
+  else h=card(['name','head'].map(k=>`<input data-ed="${k}" aria-label="${k==='name'?'Name':'Headline'}" value="${esc(S[k]).replace(/"/g,'&quot;')}" style="${F};margin-bottom:8px">`).join('')+`<textarea data-ed="about" aria-label="About" style="${F};min-height:110px">${esc(S.about)}</textarea>`);
+  b.innerHTML=`<div style="padding:58px 14px 4px;color:#2b2118"><h1 style="margin:0">Network</h1>${row(['Feed','People','Jobs','Profile'].map(t=>bt(`data-tab="${t}"`,t,tab===t)).join(''))}</div><div style="flex:1;overflow:auto;padding:8px 14px 40px;color:#2b2118">${h}</div>`;
+  const on=(a,f)=>b.querySelectorAll('['+a+']').forEach(e=>e.onclick=()=>{f(e.getAttribute(a));save();draw()});
+  on('data-tab',v=>tab=v);
+  on('data-like',i=>{const p=S.p[i];p.me=!p.me;p.l+=p.me?1:-1});
+  on('data-cg',i=>{S.p[i].cg=true});
+  on('data-ok',i=>{const v=S.inv.splice(i,1)[0];toast('<span>You are connected with '+esc(v[0])+'</span>',2500)});
+  on('data-no',i=>S.inv.splice(i,1));
+  on('data-job',i=>{if(S.applied.includes(+i))return;S.applied.push(+i);tm.push(setTimeout(()=>toast('<span>💼 '+jobs[i][1]+' viewed your application</span>',3000),5000))});
+  const n=b.querySelector('#npost');if(n)n.onclick=()=>{const x=b.querySelector('#nnew').value.trim();if(!x)return;S.p.unshift({n:S.name,h:S.head,x,l:0});save();draw()};
+  b.querySelectorAll('[data-ed]').forEach(e=>e.onchange=()=>{S[e.dataset.ed]=e.value.trim()||S[e.dataset.ed];save()})}
+ draw();cleanup=()=>tm.forEach(clearTimeout)};
+const _bh3=buildHome;buildHome=()=>{_bh3();$('#grid').insertAdjacentHTML('beforeend',appHTML('network'));$('#grid [data-app=network]').onclick=()=>openApp('network')};
+buildHome();
+</script>
 </body>
 </html>
