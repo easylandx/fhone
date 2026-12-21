@@ -81,6 +81,7 @@ html,body{height:100%;background:#000;overflow:hidden;overscroll-behavior:none;t
 #weblayer iframe{position:absolute;top:max(52px,var(--sat,0px));left:0;width:100%;height:calc(100% - max(52px,var(--sat,0px)) - max(24px,var(--sab,0px)));border:0}
 .phone #weblayer iframe{top:var(--sat,0px);height:calc(100% - var(--sat,0px) - max(24px,var(--sab,0px)))}
 .hbdrag #weblayer iframe{pointer-events:none}
+.wchips{display:flex;gap:8px;overflow-x:auto;touch-action:pan-x;padding:8px 10px 2px;background:#f6f6f6;flex:none;min-height:46px}.wchips button{flex:none;border:1px solid #25d366;background:#fff;color:#0b6b3a;border-radius:18px;padding:7px 13px;font:14px inherit;font-family:inherit;cursor:pointer}
 /* app window */
 #appwin{position:absolute;inset:0;z-index:50;background:#fff;color:#000;border-radius:var(--r);overflow:hidden;transform:scale(.2);opacity:0;pointer-events:none;transition:transform .38s cubic-bezier(.2,.8,.2,1),opacity .25s;display:flex;flex-direction:column}
 #appwin.open{transform:scale(1);opacity:1;pointer-events:auto}
@@ -1370,6 +1371,7 @@ function connect(){clearInterval(rt);clearTimeout(CALL.miss);clearTimeout(CALL.a
 function endCall(k){if(!CALL)return;clearInterval(rt);clearInterval(vt);clearInterval(tt2);clearTimeout(CALL.miss);clearTimeout(CALL.ans);speechSynthesis&&speechSynthesis.cancel();const c=CALL.c,t=ctx().currentTime;tn(480,t,.25,.15,'sine',1);
  const R=store.get('fhrec',[]);R.push({id:c.id,num:c.num,k:k||CALL.dir,t:hm()});store.set('fhrec',R.slice(-40));
  $('#status').classList.toggle('dark',CALL.sd);CALL=null;draw();
+ if(k==='miss'||k==='dec')missedFollowUp(c);
  if(k==='miss'){BADGES.phone=(BADGES.phone||0)+1;buildHome();vib([200,100,200]);addNotif('phone','Missed call',(c.n||c.num)+' · mobile','');if(!locked)banner(ICONS.phone(),'Missed call',c.n||c.num,()=>{window.PHT='recents';openFrom('phone')})}}
 function draw(){if(!CALL){fc.style.display='none';return}const {c,st}=CALL,sec=CALL.t0?Math.floor((Date.now()-CALL.t0)/1000):0;fc.style.display='flex';
  const sub=st==='in'?'mobile':st==='out'?'calling…':pad(Math.floor(sec/60))+':'+pad(sec%60);
@@ -1382,16 +1384,133 @@ function draw(){if(!CALL){fc.style.display='none';return}const {c,st}=CALL,sec=C
 /* WhatsApp */
 let WAO=null,WAR=null;const TY={};
 function msgIn(id,x){const c=byId(id),h=CH[id]=CH[id]||{u:0,m:[]};h.m.push({f:'t',x,t:hm()});const seen=current==='whatsapp'&&WAO===id&&!locked;if(!seen){h.u++;if(CFG.wasnd)ding();vib(120);addNotif('whatsapp',c.n,x,id);if(!locked)banner(ICONS.whatsapp(),c.n,x,()=>goChat(id))}svC();badges();WAR&&WAR()}
+/* ---------- WhatsApp conversations (scripted, offline) ----------
+   Each language: [opening, if yes, if no, if anything else, closing, chip yes, chip no, chip question, answer to it] */
+const CHATS=[
+ {who:[],en:["Tried to call you, all OK?","Good, I'm glad. I just wanted a quick chat.","Oh! Tell me when you can talk and I'll ring again.","No worries, it was nothing urgent.","Speak soon 😊","All good!","Not really","What's up?","Nothing serious, I just wanted to hear from you."],
+  es:["Te he llamado, ¿va todo bien?","Qué bien, me alegro. Solo quería charlar un momento.","¡Vaya! Dime cuándo puedes hablar y vuelvo a llamar.","Tranqui, no era nada urgente.","Hablamos pronto 😊","¡Todo bien!","La verdad es que no","¿Qué pasaba?","Nada serio, solo quería saber de ti."]},
+ {who:[],en:["I called about your parcel. Are you at home?","Great, I'll be there in about 20 minutes.","No problem, I can come tomorrow morning.","Understood, I'll keep it safe in the van.","Thanks, have a good day 📦","Yes, I'm home","No, I'm out","What time?","Between 4 and 5 this afternoon."],
+  es:["He llamado por tu paquete. ¿Estás en casa?","Genial, llego en unos 20 minutos.","Sin problema, puedo pasar mañana por la mañana.","Entendido, lo guardo en la furgoneta.","Gracias, que tengas buen día 📦","Sí, estoy en casa","No, estoy fuera","¿A qué hora?","Entre las 4 y las 5 de la tarde."]},
+ {who:['mom','dad'],en:["Are you coming for dinner tonight?","Lovely! I'll make the lasagne you like.","That's a shame. How about tomorrow instead?","Alright, let me know later so I know how much to cook.","See you soon ❤️","Yes, I'm coming","Can't tonight","What time?","Around 9, but come earlier if you like."],
+  es:["¿Vienes a cenar esta noche?","¡Qué bien! Haré la lasaña que te gusta.","Qué pena. ¿Y mañana?","Vale, dime luego para saber cuánto preparar.","Hasta pronto ❤️","Sí, voy","Hoy no puedo","¿A qué hora?","Sobre las 9, pero ven antes si quieres."]},
+ {who:['mom','grandma'],en:["Lunch on Sunday? Everyone is coming.","Wonderful, everyone will be so happy.","Oh, we'll miss you. I'll save you some.","Have a think and tell me by Friday.","Big kiss 😘","Count me in","I can't make it","Shall I bring anything?","Just bring dessert if you fancy."],
+  es:["¿Comemos el domingo? Vienen todos.","Qué alegría, todos se van a poner muy contentos.","Vaya, te echaremos de menos. Te guardo un poco.","Piénsalo y me dices antes del viernes.","Un besazo 😘","Me apunto","No puedo ir","¿Llevo algo?","Trae el postre si te apetece."]},
+ {who:['mom','dad'],en:["Did you get home OK?","Good. Now I can relax 😅","Where are you? Send me a message when you arrive.","Alright, just keep me posted.","Sleep well ❤️","Yes, just got in","Not yet","Still up?","Yes, I was waiting for your message."],
+  es:["¿Has llegado bien a casa?","Menos mal, ahora ya puedo descansar 😅","¿Por dónde vas? Escríbeme cuando llegues.","Vale, ve contándome.","Que descanses ❤️","Sí, acabo de llegar","Todavía no","¿Sigues sin dormir?","Sí, estaba esperando tu mensaje."]},
+ {who:['mom','dad','sister'],en:["Can you pick up some milk on the way?","You're a star, thank you!","OK, I'll pop out myself.","Only if it's on your way, no rush.","Thanks 👍","Sure","Sorry, I can't","Anything else?","Bread too, if they have the good one."],
+  es:["¿Puedes comprar leche de camino?","¡Eres un sol, gracias!","Vale, ya bajo yo.","Solo si te pilla de paso, sin prisa.","Gracias 👍","Claro","Lo siento, no puedo","¿Algo más?","Pan también, si queda del bueno."]},
+ {who:['grandma'],en:["I baked your favourite cake. Will you come and try it?","Oh, how lovely! I'll put the kettle on.","Never mind, darling. I'll wrap a piece for you.","Whenever you can, it keeps for a few days.","Lots of love ❤️","I'd love to!","Not today, Grandma","What cake is it?","Lemon sponge, just how you like it."],
+  es:["He hecho tu bizcocho favorito. ¿Vienes a probarlo?","¡Ay, qué ilusión! Voy preparando el café.","No pasa nada, cariño. Te envuelvo un trozo.","Cuando puedas, aguanta unos días.","Muchos besos ❤️","¡Me encantaría!","Hoy no, abuela","¿De qué es?","De limón, como a ti te gusta."]},
+ {who:['grandma'],en:["When are you coming to see me?","Perfect, I'll be looking out of the window for you.","I understand. Ring me one evening, then.","Just let me know, I'm usually in.","Take care, darling 💐","This weekend","It's a busy week","How are you?","Very well, my knees are behaving today."],
+  es:["¿Cuándo vienes a verme?","Estupendo, estaré mirando por la ventana.","Lo entiendo. Pues llámame una tarde.","Tú avísame, casi siempre estoy en casa.","Cuídate mucho, cariño 💐","Este finde","Tengo una semana liada","¿Qué tal estás?","Muy bien, hoy las rodillas se portan."]},
+ {who:['sister'],en:["Can I borrow your black jacket? 🙏","Yesss, you're the best!","Rude 😂 Fine, I'll wear mine.","Is that a yes or a no? 👀","Love you, bye!","Sure, take it","No way","What for?","A concert on Friday. I'll bring it back clean, promise."],
+  es:["¿Me dejas tu cazadora negra? 🙏","¡Síii, eres lo más!","Qué poca solidaridad 😂 Vale, me pongo la mía.","¿Eso es un sí o un no? 👀","¡Te quiero, chao!","Vale, cógela","Ni de broma","¿Para qué?","Un concierto el viernes. Te la devuelvo limpia, prometido."]},
+ {who:['sister','alex','friend'],en:["Film tonight? 🍿","Nice! I'll get the popcorn.","Boo 😄 Another night then.","Think about it, I'm choosing if you don't.","Later! 👋","I'm in","Not tonight","Which film?","That space one everyone is talking about."],
+  es:["¿Peli esta noche? 🍿","¡Bien! Yo llevo las palomitas.","Jo 😄 Pues otro día.","Piénsatelo, que si no elijo yo.","¡Luego hablamos! 👋","Me apunto","Esta noche no","¿Cuál?","La del espacio, la que comenta todo el mundo."]},
+ {who:['laura','friend','alex'],en:["Coffee this week? ☕","Brilliant, Thursday at 5 at the usual place.","No worries, next week it is.","Tell me which day suits you.","See you! 😊","Yes please","This week is tricky","Where?","The little café by the park."],
+  es:["¿Un café esta semana? ☕","Genial, el jueves a las 5 donde siempre.","No pasa nada, la semana que viene.","Dime qué día te viene bien.","¡Nos vemos! 😊","Sí, por favor","Esta semana lo veo difícil","¿Dónde?","En la cafetería pequeña del parque."]},
+ {who:['sister','friend','laura'],en:["It's Sam's birthday on Saturday. Shall we get a present together?","Great, I'll order it and we split it.","OK, I'll sort mine out then.","Let me know today so I can order in time.","Thanks! 🎁","Yes, let's","I've got one already","What present?","A cooking class, Sam has been wanting one for ages."],
+  es:["El sábado es el cumple de Sam. ¿Le regalamos algo a medias?","Genial, lo encargo y lo dividimos.","Vale, entonces voy por libre.","Dime hoy para que llegue a tiempo.","¡Gracias! 🎁","Sí, vamos","Ya tengo regalo","¿Qué regalo?","Un curso de cocina, que lleva siglos queriendo uno."]},
+ {who:['alex','dad'],en:["Did you watch the match?!","What an ending! I jumped off the sofa 😂","You missed a classic. Watch the highlights!","Ha, you have to see that last goal.","Next one we watch together ⚽","Yes, amazing!","No, I missed it","What was the score?","3-2, with a goal in the last minute."],
+  es:["¿Viste el partido?","¡Menudo final! Salté del sofá 😂","Te has perdido un partidazo. ¡Mira el resumen!","Ja, tienes que ver el último gol.","El próximo lo vemos juntos ⚽","¡Sí, tremendo!","No, me lo perdí","¿Cómo quedaron?","3-2, con gol en el último minuto."]},
+ {who:['laura','friend','sister'],en:["I've got the photos from the trip! Want them?","Sending them tonight, there are some gems 📸","Your loss, you look great in them 😄","I'll put them in a shared album anyway.","Enjoy! 🌅","Yes, send them","Maybe later","How many?","Only 214. I was very restrained."],
+  es:["¡Ya tengo las fotos del viaje! ¿Las quieres?","Te las mando esta noche, hay joyitas 📸","Tú te lo pierdes, sales genial 😄","Las subo igualmente a un álbum compartido.","¡A disfrutarlas! 🌅","Sí, mándalas","Luego mejor","¿Cuántas son?","Solo 214. Me he contenido mucho."]},
+ {who:['laura','alex','friend','dad'],en:["Fancy a walk later? It's lovely out.","Great, meet you at the park gate at 7.","No problem, enjoy your evening.","I'll be going around 7 if you want to join.","See you 🚶","Sounds good","I'll pass today","How long?","An easy hour, and ice cream at the end."],
+  es:["¿Damos un paseo luego? Hace un día buenísimo.","Genial, a las 7 en la puerta del parque.","Sin problema, que vaya bien la tarde.","Yo salgo sobre las 7, por si te animas.","Hasta luego 🚶","Me parece bien","Hoy paso","¿Cuánto rato?","Una horita tranquila y helado al final."]},
+ {who:['alex','friend'],en:["Any chance of a lift on Saturday?","Legend! I owe you one.","No stress, I'll take the train.","Let me know by Friday if you can.","Cheers 🙌","Of course","I can't, sorry","Where to?","Just to the station, ten minutes."],
+  es:["¿Me podrías acercar en coche el sábado?","¡Qué grande! Te debo una.","Sin agobios, cojo el tren.","Avísame antes del viernes si puedes.","Gracias 🙌","Claro que sí","No puedo, lo siento","¿A dónde?","Solo a la estación, diez minutos."]},
+ {who:['alex','laura','friend'],en:["Any plans this weekend?","Ooh, tell me everything on Monday!","Perfect, then you're coming out with us.","We're thinking of a picnic if you fancy it.","Have a great one 🎉","Yes, busy one","Nothing yet","And you?","A picnic on Saturday. You're welcome to come."],
+  es:["¿Tienes planes este finde?","¡Uy, el lunes me lo cuentas todo!","Perfecto, entonces te vienes con nosotros.","Estamos pensando en un pícnic, por si te apetece.","¡Que lo pases genial! 🎉","Sí, tengo lío","Nada de momento","¿Y tú?","Un pícnic el sábado. Vente si quieres."]},
+ {who:['work'],en:["Can we move tomorrow's meeting to 11?","Great, calendar updated.","OK, we'll keep the original time.","Just confirm when you've checked your diary.","Thanks, see you there.","11 works","I can't at 11","Why the change?","The client can only join later in the morning."],
+  es:["¿Pasamos la reunión de mañana a las 11?","Genial, calendario actualizado.","Vale, mantenemos la hora inicial.","Confírmalo cuando mires la agenda.","Gracias, allí nos vemos.","A las 11 me va bien","A las 11 no puedo","¿Por qué el cambio?","El cliente solo puede a última hora de la mañana."]},
+ {who:['work'],en:["Could you send the report today?","Perfect, thank you.","OK, would tomorrow morning work?","Let us know roughly when to expect it.","Much appreciated 👍","Sending it today","I need more time","Which report?","The monthly summary, a short version is fine."],
+  es:["¿Puedes mandar el informe hoy?","Perfecto, gracias.","Vale, ¿te viene bien mañana por la mañana?","Dinos más o menos cuándo llegará.","Muchas gracias 👍","Lo mando hoy","Necesito más tiempo","¿Qué informe?","El resumen mensual, con una versión corta vale."]},
+ {who:['work'],en:["Team lunch on Friday. Are you in?","Brilliant, booking a table for you.","Shame! We'll toast you.","The booking closes on Thursday.","Great 🍽️","I'm in","Can't make it","Where is it?","The Italian place round the corner, 2 pm."],
+  es:["Comida de equipo el viernes. ¿Te apuntas?","Genial, te reservo sitio.","¡Qué pena! Brindaremos por ti.","La reserva se cierra el jueves.","Estupendo 🍽️","Me apunto","No puedo ir","¿Dónde es?","En el italiano de la esquina, a las 2."]},
+ {who:['delivery'],en:["Your parcel arrives today. Will someone be in?","Great, see you this afternoon.","No problem, we'll try again tomorrow.","Noted. We'll ring the bell when we arrive.","Thank you 📦","Yes, I'll be in","No, I'm away","What time?","Between 2 and 6 pm."],
+  es:["Tu paquete llega hoy. ¿Habrá alguien en casa?","Genial, nos vemos esta tarde.","Sin problema, lo intentamos mañana.","Anotado. Llamaremos al timbre al llegar.","Gracias 📦","Sí, estaré","No, estoy fuera","¿A qué hora?","Entre las 2 y las 6 de la tarde."]},
+ {who:['delivery'],en:["Shall I leave your parcel with a neighbour?","Done, it's at number 4.","OK, it will go to the pick-up point.","Tell me what suits you best.","All sorted 👍","Yes, please","No, thanks","Which neighbour?","The lady at number 4, she's in right now."],
+  es:["¿Dejo tu paquete a algún vecino?","Hecho, está en el número 4.","Vale, lo llevo al punto de recogida.","Dime qué te viene mejor.","Todo listo 👍","Sí, por favor","No, gracias","¿A qué vecino?","A la señora del número 4, que está ahora en casa."]}
+];
+const SMALL={
+ en:{hi:["Hey! 👋","Hi there!"],how:["Really good, thanks! And you?","All good here. How about you?"],thanks:["Any time 😊","You're welcome!"],love:["Love you too ❤️","Aww, you too ❤️"],bye:["Bye! 👋","Talk soon!"],q:["Good question, let me check and tell you.","Not sure yet, I'll let you know."],yes:["Great! 😊","Perfect 👍"],no:["No worries.","That's fine, another time."],when:["Works for me 👍","OK, noted!"],other:["Haha, I see 😄","Got it!","Tell me more!"],chips:["Hi!","How are you?"],after:["👍","Thanks!","See you"]},
+ es:{hi:["¡Hola! 👋","¡Buenas!"],how:["¡Muy bien, gracias! ¿Y tú?","Todo bien por aquí. ¿Qué tal tú?"],thanks:["¡De nada! 😊","A ti."],love:["Y yo a ti ❤️","Ay, yo también te quiero ❤️"],bye:["¡Chao! 👋","¡Hablamos!"],q:["Buena pregunta, lo miro y te digo.","Aún no lo sé, ya te cuento."],yes:["¡Genial! 😊","Perfecto 👍"],no:["No pasa nada.","Tranqui, otro día."],when:["Me viene bien 👍","¡Vale, anotado!"],other:["Jaja, ya veo 😄","¡Entendido!","¡Cuéntame más!"],chips:["¡Hola!","¿Qué tal?"],after:["👍","¡Gracias!","Hasta luego"]}
+};
+const WSTATE=store.get('fhthr',{})||{},wsv=()=>store.set('fhthr',WSTATE),WT={};
+const wlang=()=>CFG.clang==='es'?'es':'en';
+function intent(t){
+  const x=t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/’/g,"'"),has=r=>r.test(x);
+  if(has(/how are|how r u|how's it going|que tal|como estas|como te va/))return'how';
+  if(has(/\b(thanks|thank you|thx|cheers|gracias)\b/))return'thanks';
+  if(has(/love you|te quiero|❤|😘/))return'love';
+  if(has(/\b(bye|goodbye|see you|good night|adios|chao|hasta)\b/))return'bye';
+  if(has(/\?|^(what|when|where|who|why|how|which)\b/))return'q';
+  if(has(/\b(no se|not sure|maybe|quiza|quizas|tal vez)\b/))return'other';
+  if(has(/\b(no|nope|nah|not|can't|cannot|busy|sorry|imposible|ocupad\w*|otro dia|paso)\b/))return'no';
+  if(has(/\b(yes|yeah|yep|yup|sure|ok|okay|course|great|perfect|good|deal|done|i'm in|si|claro|vale|genial|perfecto|bien|hecho|apunto|voy|venga)\b|👍/))return'yes';
+  if(has(/\d|\b(today|tonight|tomorrow|later|weekend|monday|friday|saturday|sunday|hoy|manana|luego|tarde|noche|finde|lunes|viernes|sabado|domingo)\b/))return'when';
+  if(has(/^\W*(hi|hello|hey|hiya|hola|buenas|buenos)\b/))return'hi';
+  return'other';
+}
+function openThread(id,i){
+  const L=wlang();
+  if(i===undefined){
+    const all=CHATS.map((c,n)=>n).filter(n=>CHATS[n].who.includes(id));if(!all.length)return null;
+    const seen=store.get('fhthrec',[]),fresh=all.filter(n=>!seen.includes(n));i=rnd(fresh.length?fresh:all);
+    store.set('fhthrec',[i,...seen.filter(n=>n!==i)].slice(0,10));
+  }
+  WSTATE[id]={i,L,s:1,asked:false};wsv();return CHATS[i][L][0];
+}
+function chipsFor(id){
+  const w=WSTATE[id],S=SMALL[w?w.L:wlang()];
+  if(!w)return S.chips;
+  if(w.s===2)return S.after;
+  const t=CHATS[w.i][w.L];return w.asked?[t[5],t[6]]:[t[5],t[6],t[7]];
+}
+function replyTo(id,text){   /* what the contact writes back */
+  const w=WSTATE[id];
+  if(w){
+    const t=CHATS[w.i][w.L],S=SMALL[w.L];let k=text===t[5]?'yes':text===t[6]?'no':text===t[7]?'q':intent(text);
+    if(w.s===1){
+      if(k==='q'&&!w.asked){w.asked=true;wsv();return t[8]}
+      if(k==='how'){return rnd(S.how)}
+      w.s=2;wsv();return k==='yes'||k==='when'?t[1]:k==='no'?t[2]:t[3];
+    }
+    if(k==='q'||k==='how')return rnd(S[k]);
+    delete WSTATE[id];wsv();return t[4];
+  }
+  const L=intent(text),S=SMALL[wlang()];
+  if(L==='hi'){const o=openThread(id);return o?rnd(S.hi)+' '+o:rnd(S.hi)}
+  return rnd(S[L]);
+}
+function answerLater(id){   /* reply to everything you sent since their last message */
+  clearTimeout(WT[id]);TY[id]=1;
+  WT[id]=setTimeout(()=>{TY[id]=0;const m=(CH[id]||{m:[]}).m;let i=m.length;while(i&&m[i-1].f==='me')i--;
+    const mine=m.slice(i).map(x=>x.x);if(!mine.length){WAR&&WAR();return}
+    msgIn(id,replyTo(id,mine.length>1?mine.join(' '):mine[0]))},1800+Math.random()*1800);
+}
+function randomMsg(id,x){
+  if(x){msgIn(byId(id||rnd(CT.filter(c=>c.n)).id).id,x);return}
+  const who=CT.filter(c=>c.n&&CHATS.some(t=>t.who.includes(c.id))),free=who.filter(c=>!WSTATE[c.id]);
+  const c=id?byId(id):rnd(free.length?free:who);
+  msgIn(c.id,openThread(c.id)||rnd(c.m.length?c.m:['Hi!']));
+}
+function missedFollowUp(c){
+  if(!c.n||!CHATS.some(t=>t.who.includes(c.id)))return;
+  setTimeout(()=>{if(!CALL)msgIn(c.id,openThread(c.id,c.id==='delivery'?1:0))},6000+Math.random()*4000);
+}
 function goChat(id){const go=()=>{if(current==='whatsapp'){WAO=id;WAR&&WAR()}else{const w=!!current;if(w)closeApp();WAO=id;setTimeout(()=>openApp('whatsapp'),w?450:0)}};locked?unlock(go):go()}
 APPS.whatsapp=(b)=>{b.style.background='#fff';cleanup=()=>{WAR=null};
  const tk=m=>m.f==='me'?`<span style="color:${m.s==='read'?'#34b7f1':'#8696a0'};font-size:12px"> ${m.s==='sent'?'✓':'✓✓'}</span>`:'';
  function list(){b.innerHTML=`<div class="big" style="padding-top:62px">Chats</div><div style="flex:1;overflow:auto">${CT.filter(c=>c.n).map(c=>{const h=CH[c.id]||{u:0,m:[]},l=h.m[h.m.length-1]||{x:'',t:''};return `<div class="row" data-id="${c.id}" style="padding:10px 14px"><div style="width:52px;height:52px;border-radius:50%;background:${c.c};color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px;flex:none">${c.n[0]}</div><div style="flex:1;min-width:0"><div style="display:flex;justify-content:space-between"><b>${c.n}</b><span style="font-size:13px;color:${h.u?'#25d366':'#8e8e93'}">${l.t}</span></div><div style="display:flex;justify-content:space-between;color:#8e8e93;font-size:15px"><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${l.f==='me'?'✓ ':''}${esc(l.x)}</span>${h.u?`<span style="background:#25d366;color:#fff;border-radius:50%;min-width:20px;height:20px;font-size:12px;display:flex;align-items:center;justify-content:center">${h.u}</span>`:''}</div></div></div>`}).join('')}</div>`;
   b.querySelectorAll('[data-id]').forEach(e=>e.onclick=()=>{WAO=e.dataset.id;CH[WAO].u=0;svC();badges();render()})}
  function chat(){const c=byId(WAO),h=CH[WAO]=CH[WAO]||{u:0,m:[]};if(h.u){h.u=0;svC();badges()}const old=b.querySelector('#ti'),kv=old?old.value:'';
-  b.innerHTML=`<div style="background:#f6f6f6;padding:56px 12px 8px;display:flex;align-items:center;gap:10px;border-bottom:.5px solid #ddd;flex:none"><span id="bk" style="cursor:pointer;padding:4px 6px">${svgI.back}</span><div style="width:38px;height:38px;border-radius:50%;background:${c.c};color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600">${c.n[0]}</div><div style="flex:1;line-height:1.2"><b>${c.n}</b><div style="font-size:12px;color:#8e8e93">${TY[WAO]?'typing…':'online'}</div></div><span id="cl" style="font-size:22px;cursor:pointer">📞</span></div><div id="ms" style="flex:1;overflow:auto;background:#efeae2;padding:10px 0;display:flex;flex-direction:column">${h.m.map(m=>`<div class="bubble ${m.f==='me'?'me':'them'}" style="background:${m.f==='me'?'#d9fdd3':'#fff'};color:#000">${esc(m.x)}<span style="font-size:11px;color:#667781;margin-left:8px;float:right;margin-top:6px">${m.t}${tk(m)}</span></div>`).join('')}</div><div style="display:flex;gap:8px;padding:8px 10px 30px;background:#f6f6f6;flex:none"><input id="ti" placeholder="Message" style="flex:1;background:#fff;border-radius:20px;padding:10px 14px;font-size:16px;border:1px solid #ddd"><button id="sd" style="width:42px;border-radius:50%;border:none;background:#25d366;color:#fff;font-size:18px">➤</button></div>`;
+  b.innerHTML=`<div style="background:#f6f6f6;padding:56px 12px 8px;display:flex;align-items:center;gap:10px;border-bottom:.5px solid #ddd;flex:none"><span id="bk" style="cursor:pointer;padding:4px 6px">${svgI.back}</span><div style="width:38px;height:38px;border-radius:50%;background:${c.c};color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600">${c.n[0]}</div><div style="flex:1;line-height:1.2"><b>${c.n}</b><div style="font-size:12px;color:#8e8e93">${TY[WAO]?'typing…':'online'}</div></div><span id="cl" style="font-size:22px;cursor:pointer">📞</span></div><div id="ms" style="flex:1;overflow:auto;background:#efeae2;padding:10px 0;display:flex;flex-direction:column">${h.m.map(m=>`<div class="bubble ${m.f==='me'?'me':'them'}" style="background:${m.f==='me'?'#d9fdd3':'#fff'};color:#000">${esc(m.x)}<span style="font-size:11px;color:#667781;margin-left:8px;float:right;margin-top:6px">${m.t}${tk(m)}</span></div>`).join('')}</div><div class="wchips">${TY[WAO]?'':chipsFor(WAO).map((x,i)=>`<button data-chip="${i}">${esc(x)}</button>`).join('')}</div><div style="display:flex;gap:8px;padding:6px 10px max(30px,calc(var(--sab,0px) + 6px));background:#f6f6f6;flex:none"><input id="ti" placeholder="Message" style="flex:1;background:#fff;border-radius:20px;padding:10px 14px;font-size:16px;border:1px solid #ddd"><button id="sd" style="width:42px;border-radius:50%;border:none;background:#25d366;color:#fff;font-size:18px">➤</button></div>`;
   const ti=b.querySelector('#ti'),ms=b.querySelector('#ms');ms.scrollTop=1e6;ti.value=kv;if(old)ti.focus();
   b.querySelector('#bk').onclick=()=>{WAO=null;render()};b.querySelector('#cl').onclick=()=>startCall(c,'out');
-  const send=()=>{const x=ti.value.trim();if(!x)return;ti.value='';const m={f:'me',x,t:hm(),s:'sent'};h.m.push(m);svC();render();setTimeout(()=>{m.s='deliv';svC();WAR&&WAR()},700);setTimeout(()=>{m.s='read';svC();WAR&&WAR()},1800);const id=WAO;TY[id]=1;setTimeout(()=>{TY[id]=0;if(c.r.length)msgIn(id,rnd(c.r));else WAR&&WAR()},2500+Math.random()*2500)};
+  const post=x=>{const m={f:'me',x,t:hm(),s:'sent'};h.m.push(m);svC();answerLater(WAO);render();setTimeout(()=>{m.s='deliv';svC();WAR&&WAR()},700);setTimeout(()=>{m.s='read';svC();WAR&&WAR()},1500)};
+  const send=()=>{const x=ti.value.trim();if(!x)return;ti.value='';post(x)};
+  b.querySelectorAll('[data-chip]').forEach(e=>e.onclick=()=>post(chipsFor(WAO)[+e.dataset.chip]));
   b.querySelector('#sd').onclick=send;ti.onkeydown=e=>{if(e.key==='Enter')send()}}
  function render(){WAO?chat():list()}WAR=render;render()};
 /* Phone app */
@@ -1410,7 +1529,7 @@ APPS.phone=(b)=>{let tab=window.PHT||'keypad',num='';window.PHT=null;BADGES.phon
   b.querySelectorAll('.row[data-id]').forEach(e=>e.onclick=()=>startCall(who(e.dataset.id,e.dataset.n),'out'))}
  render()};
 /* Simulator settings */
-let AT;const fakeCall=id=>startCall(id?byId(id):pickCaller(),'in'),fakeMsg=(id,x)=>{const c=id?byId(id):rnd(CT.filter(c=>c.m.length));msgIn(c.id,x||rnd(c.m.length?c.m:['Hi!']))};
+let AT;const fakeCall=id=>startCall(id?byId(id):pickCaller(),'in'),fakeMsg=(id,x)=>randomMsg(id,x);
 function autoLoop(){clearTimeout(AT);if(!CFG.auto)return;AT=setTimeout(()=>{if(!CALL){if(CFG.gm&&Math.random()<.3)gmFake();else if(CFG.ig&&Math.random()<.35)igFake();else Math.random()*100<CFG.mix?(Math.random()<.25?fakeSms():fakeMsg()):fakeCall()}autoLoop()},CFG.every*60000*(.5+Math.random()))}
 function fhPanel(b){b.style.background='#f2f2f7';
  const sw=(k,l)=>`<div class="row" style="padding:10px 16px;cursor:default"><span style="flex:1">${l}</span><div class="sw ${CFG[k]?'on':''}" data-sw="${k}"></div></div>`;
@@ -1420,7 +1539,7 @@ function fhPanel(b){b.style.background='#f2f2f7';
  `<div id="hlp" style="margin:0 16px 22px;background:#fff;border-radius:12px;padding:10px 16px;display:flex;gap:12px;align-items:center;cursor:pointer">${ico('#0a84ff','<span style="color:#fff;font-weight:700;font-size:18px">?</span>')}<span style="flex:1;font-size:17px">How fhone works</span>${svgI.chev}</div>`+
  card('Display',`<div style="padding:12px 16px;display:flex;gap:8px">${['auto','phone','mockup'].map(m=>`<button class="pill" data-mode="${m}" style="flex:1;text-transform:capitalize;background:${CFG.mode===m?'#007aff':'#eee'};color:${CFG.mode===m?'#fff':'#000'}">${m}</button>`).join('')}</div>`+sw('sbfade','Fade behind status bar')+sw('fill','Fill bottom edge (try if a black bar shows)')+`<div style="padding:4px 16px 12px;font-size:13px;color:#6d6d72;line-height:1.35">Auto: full screen on a phone, framed mockup on a computer. Phone mode hides the fake status bar and island so the real ones show. Double-tap the island area to lock.</div>`)+
  card('Life simulation',sw('auto','Random calls & messages')+rg('every','Every (min)',1,10,1)+rg('mix','% messages',0,100,10))+
- card('Calls',`<div class="row" style="padding:10px 16px;cursor:default"><span style="width:118px;font-size:15px">Call type</span><select data-kind style="flex:1;min-width:0;padding:8px;font-size:16px;border:1px solid #ddd;border-radius:8px;background:#fff">${kindOptions()}</select></div><div class="row" style="padding:10px 16px;cursor:default"><span style="width:118px;font-size:15px">Call language</span><select data-clang style="flex:1;min-width:0;padding:8px;font-size:16px;border:1px solid #ddd;border-radius:8px;background:#fff">${langOptions()}</select></div>`+rg('ring','Ringtone volume',0,1,.1)+sw('voice','Voice answers')+rg('rate','Voice speed',.6,1.6,.1)+rg('pitch','Voice pitch',.5,1.8,.1)+rg('ans','Answers after (s)',2,15,1)+sw('vib','Vibration'))+
+ card('Calls',`<div class="row" style="padding:10px 16px;cursor:default"><span style="width:118px;font-size:15px">Call type</span><select data-kind style="flex:1;min-width:0;padding:8px;font-size:16px;border:1px solid #ddd;border-radius:8px;background:#fff">${kindOptions()}</select></div><div class="row" style="padding:10px 16px;cursor:default"><span style="width:118px;font-size:15px">Language</span><select data-clang style="flex:1;min-width:0;padding:8px;font-size:16px;border:1px solid #ddd;border-radius:8px;background:#fff">${langOptions()}</select></div>`+rg('ring','Ringtone volume',0,1,.1)+sw('voice','Voice answers')+rg('rate','Voice speed',.6,1.6,.1)+rg('pitch','Voice pitch',.5,1.8,.1)+rg('ans','Answers after (s)',2,15,1)+sw('vib','Vibration'))+
  card('WhatsApp',sw('wasnd','Notification sound'))+
  card('Instagram',sw('ig','Random likes, DMs & follows')+sw('igsnd','Notification sound'))+
  card('Gmail',sw('gm','Random emails')+sw('gmsnd','Notification sound'))+
@@ -1524,7 +1643,7 @@ function openQP(){
   qp.innerHTML=`<div class="qsh"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:20px">Quick trigger</b><span id="qx" style="color:#007aff;font-size:17px;cursor:pointer">Done</span></div>
   <div class="lb">Arrives in</div><div class="chips">${QD.map(([v,l])=>`<div class="chip ${CFG.qd===v?'on':''}" data-d="${v}">${l}</div>`).join('')}</div>
   <div class="lb">From</div><div class="cts">${tile('','Random','#8e8e93','🎲')}${list.map(c=>tile(c.id,c.n,c.c,esc(c.n[0]))).join('')}</div>
-  <div class="lb">Call type</div><div style="display:flex;gap:8px"><select data-kind aria-label="Call type" style="flex:1;min-width:0;padding:9px;font-size:15px;border:1px solid #d1d1d6;border-radius:10px;background:#fff;color:#000">${kindOptions()}</select><select data-clang aria-label="Call language" style="flex:none;padding:9px;font-size:15px;border:1px solid #d1d1d6;border-radius:10px;background:#fff;color:#000">${langOptions()}</select></div>
+  <div class="lb">Call type</div><div style="display:flex;gap:8px"><select data-kind aria-label="Call type" style="flex:1;min-width:0;padding:9px;font-size:15px;border:1px solid #d1d1d6;border-radius:10px;background:#fff;color:#000">${kindOptions()}</select><select data-clang aria-label="Language for calls and chats" style="flex:none;padding:9px;font-size:15px;border:1px solid #d1d1d6;border-radius:10px;background:#fff;color:#000">${langOptions()}</select></div>
   <input id="qt" placeholder="Message text (empty = random)" style="width:100%;margin-top:14px;border:1px solid #d1d1d6;border-radius:10px;padding:10px;font-size:16px;user-select:text;background:#fff">
   <div style="display:flex;gap:10px;margin-top:12px"><button class="pill" id="qc" style="flex:1;background:#34c759;color:#fff;padding:13px;font-size:17px">Call</button><button class="pill" id="qm" style="flex:1;background:#25d366;color:#fff;padding:13px;font-size:17px">WhatsApp</button><button class="pill" id="qs" style="flex:1;background:#007aff;color:#fff;padding:13px;font-size:17px">SMS</button></div><button class="pill" id="qi" style="width:100%;margin-top:10px;background:linear-gradient(45deg,#f09433,#dc2743,#bc1888);color:#fff;padding:13px;font-size:17px">Instagram</button><div style="display:flex;gap:8px;margin-top:10px"><button class="pill" id="qgn" style="flex:1;background:#ea4335;color:#fff;padding:12px;font-size:14px">✉️ Newsletter</button><button class="pill" id="qgr" style="flex:1;background:#34a853;color:#fff;padding:12px;font-size:14px">🧾 Receipt</button><button class="pill" id="qgw" style="flex:1;background:#4285f4;color:#fff;padding:12px;font-size:14px">💼 Work</button></div></div>`;
   qp.classList.add('show');
